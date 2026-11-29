@@ -46,6 +46,8 @@
     .sync-panel-content p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
     .sync-panel-content a { color: var(--green-dark); font-size: 11px; font-weight: 650; }
     .sync-panel-content form { display: grid; gap: 8px; }
+    .sync-data-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sync-data-actions input[type="file"] { display: none; }
     .sync-panel-content label { display: grid; gap: 4px; color: #56675e; font-size: 11px; font-weight: 650; }
     .sync-panel-content input { width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid #dfe6df; border-radius: 7px; color: var(--ink); font-size: 12px; }
     .sync-panel-content .sync-message { min-height: 1em; color: var(--green-dark); font-weight: 600; }
@@ -279,6 +281,12 @@
         <summary id="syncStatus">雲端同步：尚未設定</summary>
         <div class="sync-panel-content">
           <p>登入同一個電子郵件帳號，可在不同設備同步手帳。名單、出缺席與課堂筆記會儲存在你設定的 Supabase 專案；請勿在此使用 service_role key。</p>
+          <p>原本 file:// 網頁與這個網址的瀏覽器資料彼此隔離。先在原本網頁匯出手帳，再在這裡匯入，才能把現有資料帶到雲端。</p>
+          <div class="sync-data-actions">
+            <button type="button" class="btn small" id="exportJournal">匯出本機手帳</button>
+            <button type="button" class="btn small" id="importJournalTrigger">匯入手帳檔</button>
+            <input id="importJournalFile" type="file" accept=".json,application/json" aria-label="選擇手帳 JSON 備份">
+          </div>
           <form id="syncConfigForm">
             <label for="supabaseUrl">Supabase Project URL<input id="supabaseUrl" type="url" autocomplete="url" placeholder="https://你的專案.supabase.co"></label>
             <label for="supabaseAnonKey">anon / public key<input id="supabaseAnonKey" type="password" autocomplete="off" placeholder="sb_publishable_... 或 anon key"></label>
@@ -732,9 +740,53 @@
         syncConfig = { url: normalizedUrl, key: key.trim() };
         localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
       }
+      function exportJournal() {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `teaching-progress-backup-${dateString(new Date())}.json`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        setSyncMessage("手帳備份已匯出到此設備。");
+      }
+      async function importJournalFile(file) {
+        if (!file) return;
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !Array.isArray(parsed.classes) || !parsed.lessons || typeof parsed.lessons !== "object"
+          || !parsed.records || typeof parsed.records !== "object"
+          || parsed.classes.some((classroom) => !classroom || typeof classroom.id !== "string" || !Array.isArray(classroom.students))) {
+          throw new Error("這不是有效的教學進度手帳備份檔。");
+        }
+        if (!confirm("匯入會取代此設備目前的手帳內容；原資料會先保留備份。確定匯入嗎？")) return;
+        const current = localStorage.getItem(STORAGE_KEY);
+        if (current) localStorage.setItem(`${SYNC_BACKUP_KEY}-${Date.now()}`, current);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        data = loadData();
+        selectedClassId = data.classes[0]?.id || null;
+        selectedDate = defaultWeekDate(new Date());
+        scheduleWeekDate = selectedDate;
+        selectedScheduleDay = 0;
+        if (selectedClassId) setDailyClassDefault(selectedClassId);
+        persist();
+        render();
+        setSyncMessage(cloudUserId ? "已匯入；正在同步到雲端。" : "已匯入至此設備。登入雲端帳號後即可同步。");
+      }
       function initializeSyncControls() {
         document.getElementById("supabaseUrl").value = syncConfig.url || "";
         document.getElementById("supabaseAnonKey").value = syncConfig.key || "";
+        document.getElementById("exportJournal").addEventListener("click", exportJournal);
+        document.getElementById("importJournalTrigger").addEventListener("click", () => {
+          document.getElementById("importJournalFile").click();
+        });
+        document.getElementById("importJournalFile").addEventListener("change", async (event) => {
+          try {
+            await importJournalFile(event.target.files?.[0]);
+          } catch (error) {
+            updateSyncPanel(error.message || "無法匯入手帳檔。", true);
+          } finally {
+            event.target.value = "";
+          }
+        });
         document.getElementById("syncConfigForm").addEventListener("submit", (event) => {
           event.preventDefault();
           try {
