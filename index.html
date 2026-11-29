@@ -340,9 +340,16 @@
       const SYNC_CONFIG_KEY = `${STORAGE_KEY}-google-drive-config`;
       const SYNC_BACKUP_KEY = `${STORAGE_KEY}-before-cloud-sync`;
       const SYNC_BASELINE_KEY = `${STORAGE_KEY}-google-drive-baseline`;
+      const DEFAULT_GOOGLE_CLIENT_ID = "1063865922691-m3v2p799s4vu22knhs6t9eloitqoinae.apps.googleusercontent.com";
       let syncConfig = (() => {
-        try { return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{"clientId":""}'); }
-        catch { return { clientId: "" }; }
+        try {
+          const saved = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || "null");
+          return {
+            clientId: typeof saved?.clientId === "string" && saved.clientId.trim()
+              ? saved.clientId
+              : DEFAULT_GOOGLE_CLIENT_ID
+          };
+        } catch { return { clientId: DEFAULT_GOOGLE_CLIENT_ID }; }
       })();
       let driveAccessToken = "";
       let driveTokenExpiresAt = 0;
