@@ -294,7 +294,9 @@
           <button type="button" class="btn small" id="driveConnect" hidden>連結 Google Drive</button>
           <button type="button" class="btn small" id="driveDisconnect" hidden>中斷 Google Drive</button>
           <p class="sync-message" id="syncMessage" aria-live="polite">資料目前仍儲存在本裝置。</p>
-          <p class="sync-warning">需先在 Google Cloud 啟用 Google Drive API，建立 OAuth Web Client，並將 `https://lemon2388.github.io` 設為已授權的 JavaScript 來源。只需要 Client ID，不要使用或貼上 Client Secret。</p>
+          <p class="sync-warning">需先在 Google Cloud 啟用 Google Drive API，建立 OAuth Web Client，並將 `https://lemon2388.github.io` 設為已授權的 JavaScript 來源。若應用程式仍在測試模式，請將自己的 Google 帳號加入測試使用者。只需要 Client ID，不要使用或貼上 Client Secret。</p>
+          <p><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">啟用 Google Drive API</a> · <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">建立 OAuth Client</a></p>
+          <p>Google 授權通常約一小時到期；重新開啟頁面或授權到期後，按「連結 Google Drive」即可重新連線。</p>
         </div>
       </details>
     </header>
@@ -330,6 +332,7 @@
       const STORAGE_KEY = "teaching-progress-journal-v1";
       const SYNC_CONFIG_KEY = `${STORAGE_KEY}-google-drive-config`;
       const SYNC_BACKUP_KEY = `${STORAGE_KEY}-before-cloud-sync`;
+      const SYNC_BASELINE_KEY = `${STORAGE_KEY}-google-drive-baseline`;
       let syncConfig = (() => {
         try { return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{"clientId":""}'); }
         catch { return { clientId: "" }; }
@@ -508,6 +511,14 @@
         element.textContent = message;
         element.classList.toggle("sync-warning", isError);
       }
+      function journalFingerprint() {
+        const text = JSON.stringify(data);
+        let hash = 2166136261;
+        for (let index = 0; index < text.length; index++) {
+          hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+        }
+        return `${text.length}:${hash >>> 0}`;
+      }
       function updateSyncPanel(message, isError = false) {
         const configured = Boolean(syncConfig.clientId);
         document.getElementById("syncStatus").textContent = driveAccessToken
@@ -647,6 +658,7 @@
           persist();
           render();
           lastDriveModifiedTime = modifiedTime || "";
+          localStorage.setItem(SYNC_BASELINE_KEY, journalFingerprint());
           cloudDirty = false;
         } finally {
           applyingCloudData = false;
@@ -682,6 +694,7 @@
           lastDriveModifiedTime = created.modifiedTime || "";
         }
         cloudDirty = false;
+        localStorage.setItem(SYNC_BASELINE_KEY, journalFingerprint());
         setSyncMessage(`已同步至 Google Drive · ${new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })}`);
       }
       async function pollCloudChanges() {
@@ -711,12 +724,32 @@
           const remoteFile = await findDriveJournal();
           if (remoteFile) {
             driveFileId = remoteFile.id;
-            applyDriveJournal(await readDriveJournal(remoteFile.id), remoteFile.modifiedTime);
-            updateSyncPanel("已載入 Google Drive 手帳；本機原資料已備份。");
+            lastDriveModifiedTime = remoteFile.modifiedTime || "";
+            const localSnapshot = journalFingerprint();
+            const baseline = localStorage.getItem(SYNC_BASELINE_KEY);
+            const localHasChanges = cloudDirty || !baseline || baseline !== localSnapshot;
+            if (localHasChanges) {
+              const keepLocal = confirm("此設備的手帳與 Google Drive 內容不同。按「確定」以上傳此設備內容；按「取消」下載雲端內容。");
+              if (keepLocal) {
+                const saved = await updateDriveJournal(driveFileId);
+                lastDriveModifiedTime = saved?.modifiedTime || (await getDriveMetadata(driveFileId)).modifiedTime;
+                localStorage.setItem(SYNC_BASELINE_KEY, journalFingerprint());
+                cloudDirty = false;
+                updateSyncPanel("已將此設備手帳儲存到 Google Drive。");
+              } else {
+                applyDriveJournal(await readDriveJournal(remoteFile.id), remoteFile.modifiedTime);
+                updateSyncPanel("已載入 Google Drive 手帳；本機原資料已備份。");
+              }
+            } else {
+              applyDriveJournal(await readDriveJournal(remoteFile.id), remoteFile.modifiedTime);
+              updateSyncPanel("已載入 Google Drive 手帳。");
+            }
           } else {
             const created = await createDriveJournal();
             driveFileId = created.id;
             lastDriveModifiedTime = created.modifiedTime || "";
+            localStorage.setItem(SYNC_BASELINE_KEY, journalFingerprint());
+            cloudDirty = false;
             updateSyncPanel("已將本機手帳首次儲存到 Google Drive。");
           }
           cloudSyncReady = true;
