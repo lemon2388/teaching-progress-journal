@@ -746,7 +746,7 @@
         link.href = URL.createObjectURL(blob);
         link.download = `teaching-progress-backup-${dateString(new Date())}.json`;
         link.click();
-        URL.revokeObjectURL(link.href);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
         setSyncMessage("手帳備份已匯出到此設備。");
       }
       async function importJournalFile(file) {
