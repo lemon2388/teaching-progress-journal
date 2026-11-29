@@ -64,7 +64,7 @@
     .sidebar, .panel, .main-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
     .content { min-width: 0; }
     #scheduleOverview[hidden], #mainView[hidden] { display: none; }
-    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 2px 0 18px; }
+    .page-heading { display: flex; justify-content: flex-end; align-items: flex-end; gap: 16px; margin: 2px 0 18px; }
     .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 750; margin-bottom: 6px; }
     h2 { margin: 0; font-size: 25px; letter-spacing: .01em; }
     .date-control { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
@@ -222,6 +222,18 @@
     .lesson-card p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; white-space: pre-line; }
     .lesson-date { color: var(--green); font-size: 10px; margin-bottom: 4px; }
     .lesson-actions { display: flex; gap: 3px; flex-shrink: 0; }
+    .weekly-progress-list { display: grid; gap: 14px; }
+    .weekly-progress-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .weekly-progress-card h3 { margin: 0 0 12px; color: var(--green-dark); font-size: 16px; }
+    .weekly-progress-rows { display: grid; gap: 9px; }
+    .weekly-progress-row { display: grid; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid #e6ebe5; border-radius: 9px; background: #fafbf8; }
+    .weekly-progress-meta { display: grid; gap: 4px; color: #53675c; }
+    .weekly-progress-meta strong { color: var(--ink); font-size: 13px; }
+    .weekly-progress-meta small { color: var(--muted); font-size: 11px; }
+    .weekly-progress-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .weekly-progress-details p { min-width: 0; margin: 0; color: #53645b; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .weekly-progress-details strong { display: block; margin-bottom: 2px; color: var(--green-dark); }
+    .weekly-progress-empty { color: var(--muted); font-size: 12px; }
     .notice { margin-top: 18px; padding: 11px 13px; background: #f8f8f3; color: #7d8981; border-radius: 9px; font-size: 10px; line-height: 1.6; }
     .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 20; padding: 18px; background: #1d2b2580; align-items: center; justify-content: center; }
     .modal-backdrop.open { display: flex; }
@@ -242,13 +254,12 @@
       .today-label { display: block; width: 100%; text-align: left; font-size: 12px; }
       .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
       .page-heading { align-items: stretch; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-      .page-heading h2 { font-size: 23px; }
       .eyebrow { font-size: 11px; }
       .date-control { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; font-size: 14px; }
-      .record-date-control { width: 100%; justify-content: space-between; gap: 8px; }
+      .record-date-control { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; width: 100%; gap: 8px; }
       .holiday-toggle { min-height: 42px; font-size: 13px; }
       .holiday-toggle input { width: 18px; height: 18px; }
-      input[type="date"] { width: min(165px, 58vw); min-height: 44px; font-size: 16px; }
+      input[type="date"] { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
       .schedule-head { align-items: flex-start; flex-direction: column; }
       .schedule-head-actions { width: 100%; justify-content: space-between; }
       .schedule-day-switcher { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 0 0 10px; }
@@ -318,6 +329,10 @@
       .student-edit strong { font-size: 13px; }
       .student-edit small { font-size: 11px; }
       .student-manage-card .icon-btn { width: 30px; height: 32px; flex: 0 0 30px; }
+      .weekly-progress-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .weekly-progress-details { gap: 8px; }
+      .weekly-progress-meta { grid-template-columns: 1fr auto; align-items: baseline; }
+      .weekly-progress-meta small { grid-column: 1 / -1; }
       .class-number-btn { min-height: 42px; height: auto; font-size: 14px; }
       .summary-chip { padding: 8px 11px; font-size: 13px; }
       .schedule-help { font-size: 14px; }
@@ -384,17 +399,21 @@
     <div class="layout">
       <main class="content">
         <div class="page-heading">
-          <div><div class="eyebrow">CLASSROOM JOURNAL</div><h2 id="classTitle">選擇一個班級</h2></div>
           <div class="date-control">
-            <label class="record-date-control" for="recordDate"><span>紀錄日期</span><input type="date" id="recordDate"></label>
+            <div class="record-date-control">
+              <label for="recordDate">紀錄日期</label>
+              <input type="date" id="recordDate">
+              <button type="button" class="btn small" data-action="today-date">回到當日</button>
+            </div>
             <label class="holiday-toggle" for="holidayToggle"><input type="checkbox" id="holidayToggle">當日放假</label>
           </div>
         </div>
         <nav class="tabs" role="tablist" aria-label="主要功能">
           <button class="tab" role="tab" aria-selected="true" aria-controls="scheduleOverview" data-tab="schedule" type="button">課表</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="weeklyProgress" type="button">每週進度</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="attendance" type="button">學生出缺席</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="situations" type="button">特殊狀況</button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="prep" type="button">共用備課</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="prep" type="button">備課手帳</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="manage" type="button">班級與學生</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="calendar" type="button">重大行事曆</button>
         </nav>
@@ -482,9 +501,10 @@
       const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
       const SEAT_NUMBERS = [...Array(16).keys(), ...Array.from({ length: 13 }, (_, index) => index + 20)].map((number) => number + 1);
       const studentSeatNumber = (student) => {
-        if (Number.isInteger(student.seatNumber)) return student.seatNumber;
+        if (Number.isSafeInteger(student.seatNumber) && student.seatNumber > 0) return student.seatNumber;
         const match = /^(\d+)號$/.exec(student.name || "");
-        return match ? Number(match[1]) : null;
+        const seatNumber = match ? Number(match[1]) : null;
+        return Number.isSafeInteger(seatNumber) && seatNumber > 0 ? seatNumber : null;
       };
       const makeClass = (name) => ({
         id: uid(),
@@ -511,6 +531,7 @@
       let scheduleWeekDate = defaultWeekDate(today);
       let selectedScheduleDay = 0;
       let selectedPeriod = currentLessonPeriod();
+      let selectedPrepLessonId = "";
       let activeTab = "schedule";
       let toastTimer;
 
@@ -521,6 +542,25 @@
           const parsed = JSON.parse(saved);
           if (!parsed || !Array.isArray(parsed.classes) || !parsed.lessons || !parsed.records) return blankData();
           if (typeof parsed.appTitle !== "string" || !parsed.appTitle.trim()) parsed.appTitle = "教學進度手帳";
+          const normalizedLessons = {};
+          Object.entries(parsed.lessons).forEach(([key, value]) => {
+            const entries = Array.isArray(value) ? value : [value];
+            entries.forEach((lesson, index) => {
+              if (!lesson || typeof lesson !== "object" || Array.isArray(lesson)) return;
+              const date = /^\d{4}-\d{2}-\d{2}$/.test(lesson.date || "") ? lesson.date
+                : /^\d{4}-\d{2}-\d{2}$/.test(key) ? key : "";
+              if (!date) return;
+              let id = typeof lesson.id === "string" && lesson.id ? lesson.id : `legacy-${date}-${index}`;
+              while (normalizedLessons[id]) id = `${id}-${uid()}`;
+              const normalized = { ...lesson, id, date };
+              const legacyTitle = typeof lesson.title === "string" ? lesson.title.trim() : "";
+              const plannedProgress = typeof lesson.plannedProgress === "string" ? lesson.plannedProgress.trim() : "";
+              normalized.plannedProgress = [legacyTitle, plannedProgress].filter(Boolean).join("／");
+              delete normalized.title;
+              normalizedLessons[id] = normalized;
+            });
+          });
+          parsed.lessons = normalizedLessons;
           parsed.weeklySchedule ||= {};
           parsed.lessonProgress ||= {};
           parsed.lessonPlans ||= {};
@@ -1011,7 +1051,8 @@
         return data.lessonPlans[lessonPlanKey(classId, date, period)] || {
           plannedOverride: "",
           plannedSource: "",
-          plannedLessonDate: ""
+          plannedLessonDate: "",
+          plannedLessonId: ""
         };
       }
       function setLessonProgress(classId, date, period, value) {
@@ -1080,14 +1121,25 @@
         }
         persist();
       }
-      function getLesson(date = selectedDate) { return data.lessons[date] || null; }
+      function getLessonsForDate(date) {
+        return Object.entries(data.lessons)
+          .filter(([, lesson]) => lesson?.date === date)
+          .sort(([, a], [, b]) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+      }
+      function getLessonLabel(lesson, index = 0) {
+        const scope = lesson.plannedProgress?.trim();
+        return scope ? `${scope.slice(0, 36)}${scope.length > 36 ? "…" : ""}` : `第 ${index + 1} 筆備課`;
+      }
+      function getLesson() { return selectedPrepLessonId ? data.lessons[selectedPrepLessonId] || null : null; }
       function getCalendarEvents(date) {
         return data.events.filter((item) => item.date === date);
       }
-      function getPlannedLessonDate(plan, date) {
+      function getPlannedLessonId(plan, date) {
         if (plan.plannedSource === "manual" || plan.plannedOverride) return "";
+        const selected = plan.plannedLessonId;
+        if (selected && data.lessons[selected]?.plannedProgress?.trim()) return selected;
         const lessonDate = plan.plannedLessonDate || date;
-        return data.lessons[lessonDate]?.plannedProgress?.trim() ? lessonDate : "";
+        return getLessonsForDate(lessonDate).find(([, lesson]) => lesson.plannedProgress?.trim())?.[0] || "";
       }
       function getWeekDates(date = selectedDate) {
         const [year, month, day] = date.split("-").map(Number);
@@ -1138,7 +1190,6 @@
         document.title = data.appTitle;
         document.getElementById("recordDate").value = selectedDate;
         document.getElementById("holidayToggle").checked = Boolean(data.holidays[selectedDate]);
-        document.getElementById("classTitle").textContent = activeTab === "situations" ? "各班課堂特殊狀況" : getClass()?.name || "選擇一個班級";
         renderSchedule();
         document.querySelectorAll(".tab").forEach((tab) => {
           const active = tab.dataset.tab === activeTab;
@@ -1149,7 +1200,8 @@
         document.getElementById("scheduleOverview").hidden = !showSchedule;
         document.getElementById("mainView").hidden = showSchedule;
         if (showSchedule) return;
-        if (activeTab === "attendance") renderDaily();
+        if (activeTab === "weeklyProgress") renderWeeklyProgress();
+        else if (activeTab === "attendance") renderDaily();
         else if (activeTab === "situations") renderStudentSituations();
         else if (activeTab === "prep") renderPrep();
         else if (activeTab === "manage") renderManage();
@@ -1166,7 +1218,7 @@
         const end = weekDates[4].slice(5).replace("-", "/");
         const savedPlans = Object.entries(data.lessons)
           .filter(([, lesson]) => lesson?.plannedProgress?.trim())
-          .sort(([dateA], [dateB]) => dateB.localeCompare(dateA));
+          .sort(([, a], [, b]) => b.date.localeCompare(a.date) || Number(b.createdAt || 0) - Number(a.createdAt || 0));
         root.innerHTML = `
           <section class="schedule-panel" aria-label="本學期每週課表">
             <div class="schedule-head"><div><h3>本學期每週課表</h3><p>${start} – ${end}</p></div><div class="schedule-head-actions"><div class="week-nav" aria-label="切換課表週次"><button type="button" class="btn" data-action="previous-week" aria-label="上一週" title="上一週">‹ 上週</button><button type="button" class="btn" data-action="current-week" title="回到本週">本週</button><button type="button" class="btn" data-action="next-week" aria-label="下一週" title="下一週">下週 ›</button></div><button type="button" class="btn small" data-action="edit-timetable">設定學期課表</button></div></div>
@@ -1192,18 +1244,18 @@
                 const classroom = data.classes.find((item) => item.id === classId);
                 if (!classroom) return `<td class="${dayCellClass}"><span class="unscheduled">—</span></td>`;
                 const plan = getLessonPlan(classroom.id, date, period);
-                const plannedLessonDate = getPlannedLessonDate(plan, date);
-                const planned = plannedLessonDate ? data.lessons[plannedLessonDate].plannedProgress : plan.plannedOverride || "";
-                const plannedSource = plannedLessonDate ? `lesson:${plannedLessonDate}` : "manual";
+                const plannedLessonId = getPlannedLessonId(plan, date);
+                const planned = plannedLessonId ? data.lessons[plannedLessonId].plannedProgress : plan.plannedOverride || "";
+                const plannedSource = plannedLessonId ? `lesson:${plannedLessonId}` : "manual";
                 const actual = getLessonProgress(classroom.id, date, period);
                 const active = date === selectedDate && classroom.id === selectedClassId && period === selectedPeriod;
                 const slotLabel = `${WEEKDAYS[dayIndex]}第 ${period} 節 ${classroom.name}`;
                 return `<td class="${dayCellClass}"><div class="schedule-slot ${active ? "active" : ""}">
                   <div class="schedule-slot-head"><button type="button" class="schedule-open" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}">${escapeHtml(classroom.name)}</button><button type="button" class="schedule-reschedule" data-action="reschedule" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" data-move-id="${escapeHtml(slot.moveId)}" aria-label="${escapeHtml(slotLabel)}調課">調課</button><button type="button" class="schedule-clear" data-action="clear-schedule-progress" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" aria-label="${escapeHtml(slotLabel)}清除預計與實際教到" title="清除本節預計與實際教到">清除</button></div>
                   ${slot.moved ? `<div class="rescheduled-label">本週調入<button type="button" class="schedule-restore" data-action="restore-schedule-move" data-move-id="${escapeHtml(slot.moveId)}">恢復原節次</button></div>` : ""}
-                  <select class="schedule-source-select" data-planned-source data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" aria-label="${escapeHtml(slotLabel)}選擇預計教到來源" title="可選擇已儲存共備的預計教到，或自行輸入">
+                  <select class="schedule-source-select" data-planned-source data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" aria-label="${escapeHtml(slotLabel)}選擇預計教到來源" title="可選擇已儲存備課的預計教到，或自行輸入">
                     <option value="manual" ${plannedSource === "manual" ? "selected" : ""}>手動輸入</option>
-                    ${savedPlans.map(([savedDate, savedLesson]) => `<option value="lesson:${escapeHtml(savedDate)}" ${plannedLessonDate === savedDate ? "selected" : ""}>共備 ${savedDate.slice(5).replace("-", "/")}：${escapeHtml(savedLesson.plannedProgress)}</option>`).join("")}
+                    ${savedPlans.map(([lessonId, savedLesson]) => `<option value="lesson:${escapeHtml(lessonId)}" ${plannedLessonId === lessonId ? "selected" : ""}>備課 ${savedLesson.date.slice(5).replace("-", "/")}：${escapeHtml(savedLesson.plannedProgress)}</option>`).join("")}
                   </select>
                   <input class="schedule-progress-input" type="text" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" data-progress-field="plannedOverride" aria-label="${escapeHtml(slotLabel)}預計教到" placeholder="預計教到" value="${escapeHtml(planned)}">
                   <input class="schedule-progress-input" type="text" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" data-progress-field="actualProgress" aria-label="${escapeHtml(slotLabel)}實際教到" placeholder="實際教到" value="${escapeHtml(actual)}">
@@ -1332,37 +1384,102 @@
           });
         });
       }
-      function renderPrep() {
+      function renderWeeklyProgress() {
         const root = document.getElementById("mainView");
-        const lesson = getLesson();
-        const savedLessons = Object.entries(data.lessons)
-          .filter(([, item]) => [item?.plannedProgress, item?.content, item?.flow, item?.materials].some((value) => String(value || "").trim()))
-          .sort(([dateA], [dateB]) => dateB.localeCompare(dateA));
+        const weekDates = getWeekDates(scheduleWeekDate);
+        const start = weekDates[0].slice(5).replace("-", "/");
+        const end = weekDates[4].slice(5).replace("-", "/");
+        let hasScheduledLessons = false;
+        const summaries = data.classes.map((classroom) => {
+          const sessions = [];
+          weekDates.forEach((date, dayIndex) => {
+            for (let period = 1; period <= PERIOD_RANGES.length; period++) {
+              const slot = getScheduleSlot(date, period);
+              if (slot?.classId !== classroom.id) continue;
+              hasScheduledLessons = true;
+              const actual = getLessonProgress(classroom.id, date, period);
+              const attendanceRecorded = hasAttendanceForPeriod(classroom.id, date, period);
+              const hasSpecialSituation = Boolean(data.studentNotes[studentSituationKey(classroom.id, date, period)]?.trim());
+              if (!actual?.trim() && !attendanceRecorded && !hasSpecialSituation) continue;
+              sessions.push({
+                date,
+                day: WEEKDAYS[dayIndex],
+                period,
+                moved: slot.moved,
+                actual,
+                absentSeats: attendanceRecorded ? absentSeatNumbers(classroom.id, date, period) : null,
+                hasSpecialSituation
+              });
+            }
+          });
+          return { classroom, sessions };
+        }).filter(({ sessions }) => sessions.length);
         root.innerHTML = `
           <div class="main-card">
-            <div class="section-head"><div><h3>共用備課手帳</h3><p>${formatDate(selectedDate)} 的教學內容與預計進度，可供所有班級引用。</p></div>${lesson ? '<button class="btn danger small" type="button" data-action="delete-lesson">刪除此備課</button>' : ""}</div>
+            <div class="section-head">
+              <div><h3>每週每班實際進度</h3><p>依課表彙整本週各班已記錄的實際教學內容。</p></div>
+              <div class="week-nav" aria-label="切換進度週次">
+                <button type="button" class="btn" data-action="weekly-progress-week" data-offset="-7" aria-label="上一週">‹ 上週</button>
+                <button type="button" class="btn" data-action="weekly-progress-week" data-offset="0">本週</button>
+                <button type="button" class="btn" data-action="weekly-progress-week" data-offset="7" aria-label="下一週">下週 ›</button>
+              </div>
+            </div>
+            <p class="lesson-date">${start} – ${end}</p>
+            ${summaries.length ? `<div class="weekly-progress-list">${summaries.map(({ classroom, sessions }) => `
+              <section class="weekly-progress-card" aria-label="${escapeHtml(classroom.name)}本週進度">
+                <h3>${escapeHtml(classroom.name)}</h3>
+                <div class="weekly-progress-rows">${sessions.map((session) => `
+                  <article class="weekly-progress-row">
+                    <div class="weekly-progress-meta"><strong>${session.day} 第 ${session.period} 節${session.moved ? " · 調課" : ""}</strong><small>${session.hasSpecialSituation ? "★ " : ""}${session.date.slice(5).replace("-", "/")}</small></div>
+                    <div class="weekly-progress-details">
+                      <p><strong>實際教到</strong>${session.actual.trim() ? escapeHtml(session.actual) : "尚未記錄"}</p>
+                      <p><strong>請假名單</strong>${session.absentSeats === null ? "未登記" : session.absentSeats.length ? `${session.absentSeats.join("、")} 號` : "無"}</p>
+                    </div>
+                    <button type="button" class="btn small" data-action="open-weekly-progress-slot" data-class-id="${escapeHtml(classroom.id)}" data-date="${session.date}" data-period="${session.period}">編輯</button>
+                  </article>`).join("")}</div>
+              </section>`).join("")}</div>` : `<div class="empty">${hasScheduledLessons ? "本週尚未記錄實際教學進度。" : "本週課表尚未安排班級課程。"}</div>`}
+          </div>`;
+      }
+      function renderPrep() {
+        const root = document.getElementById("mainView");
+        let lesson = getLesson();
+        if (selectedPrepLessonId && (!lesson || lesson.date !== selectedDate)) {
+          selectedPrepLessonId = "";
+          lesson = null;
+        }
+        const savedLessons = Object.entries(data.lessons)
+          .filter(([, item]) => [item?.plannedProgress, item?.content, item?.flow, item?.materials].some((value) => String(value || "").trim()))
+          .sort(([, a], [, b]) => b.date.localeCompare(a.date) || Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        root.innerHTML = `
+          <div class="main-card">
+            <div class="section-head"><div><h3>備課手帳</h3><p>${formatDate(selectedDate)} 可直接輸入備課內容；同一天可新增多筆。</p></div>${lesson ? '<button class="btn danger small" type="button" data-action="delete-lesson">刪除此備課</button>' : ""}</div>
             <div class="field-grid">
-              <div class="field full"><label for="plannedProgress">預計教到</label><input id="plannedProgress" type="text" value="${escapeHtml(lesson?.plannedProgress || "")}" placeholder="例如：課本第 42–45 頁，完成例題一至三"></div>
+              <div class="field full"><label for="plannedProgress">備課範圍</label><input id="plannedProgress" type="text" value="${escapeHtml(lesson?.plannedProgress || "")}" placeholder="例如：水循環／課本第 42–45 頁"></div>
               <div class="field full"><label for="lessonContent">教學內容與流程</label><textarea id="lessonContent" placeholder="寫下要講的重點、提問，以及引起動機、示範、練習等流程…">${escapeHtml([lesson?.content, lesson?.flow].filter(Boolean).join("\n\n"))}</textarea></div>
               <div class="field"><label for="lessonMaterials">教材／教具</label><textarea id="lessonMaterials" placeholder="課本、學習單、教具或其他準備…">${escapeHtml(lesson?.materials || "")}</textarea></div>
             </div>
-            <div class="form-actions"><span class="save-state">此備課依日期共用；各班仍可記錄個別實際進度與狀況</span><button type="button" class="btn primary" data-action="save-lesson">✓ 儲存共用備課</button></div>
-            <div class="notice">共用備課依日期保存，教學內容與流程合併於同一欄；各班可另外記錄每節實際進度。</div>
+            <div class="form-actions"><span class="save-state">內容會自動儲存；各班仍可記錄個別實際進度與狀況</span><button type="button" class="btn primary" data-action="save-lesson">✓ 儲存備課</button></div>
+            <div class="notice">儲存後表單會清空，方便接著新增下一筆；各班可另外記錄每節實際進度。</div>
           </div>
           <div class="main-card" style="margin-top:14px">
-            <div class="section-head"><div><h3>已儲存的共備手帳</h3><p>依日期排列；選擇一筆可查看或編輯該日共備。</p></div></div>
+            <div class="section-head"><div><h3>已儲存的備課手帳</h3><p>依日期排列；同一天可以有多筆備課。</p></div></div>
             ${savedLessons.length ? `<div class="lesson-list">${savedLessons.map(([date, item]) => {
               const content = [item.content, item.flow].filter(Boolean).join("\n\n");
-              return `<article class="lesson-card"><div class="lesson-card-content"><div class="lesson-date">${formatDate(date)}</div>${item.plannedProgress ? `<p><strong>預計教到：</strong>${escapeHtml(item.plannedProgress)}</p>` : ""}${content ? `<p>${escapeHtml(content)}</p>` : ""}${item.materials ? `<p><strong>教材／教具：</strong>${escapeHtml(item.materials)}</p>` : ""}</div><div class="lesson-actions"><button type="button" class="btn small" data-action="edit-saved-lesson" data-lesson-date="${escapeHtml(date)}">查看／編輯</button><button type="button" class="btn danger small" data-action="delete-saved-lesson" data-lesson-date="${escapeHtml(date)}" aria-label="刪除${formatDate(date)}的共備手帳">刪除</button></div></article>`;
-            }).join("")}</div>` : '<div class="empty">尚未儲存共備內容，完成一份共備後會列在這裡。</div>'}
+              return `<article class="lesson-card"><div class="lesson-card-content"><div class="lesson-date">${formatDate(item.date)}</div>${item.plannedProgress ? `<p><strong>備課範圍：</strong>${escapeHtml(item.plannedProgress)}</p>` : ""}${content ? `<p>${escapeHtml(content)}</p>` : ""}${item.materials ? `<p><strong>教材／教具：</strong>${escapeHtml(item.materials)}</p>` : ""}</div><div class="lesson-actions"><button type="button" class="btn small" data-action="edit-saved-lesson" data-lesson-id="${escapeHtml(item.id)}">查看／編輯</button><button type="button" class="btn danger small" data-action="delete-saved-lesson" data-lesson-id="${escapeHtml(item.id)}" aria-label="刪除${formatDate(item.date)}的備課">刪除</button></div></article>`;
+            }).join("")}</div>` : '<div class="empty">尚未儲存備課內容，完成一份備課後會列在這裡。</div>'}
           </div>`;
         ["plannedProgress", "lessonContent", "lessonMaterials"].forEach((id) => {
           document.getElementById(id).addEventListener("input", () => {
-            const current = getLesson() || { id: uid(), date: selectedDate };
+            let current = getLesson();
+            if (!current) {
+              current = { id: uid(), date: selectedDate, createdAt: Date.now() };
+              selectedPrepLessonId = current.id;
+            }
             const field = { plannedProgress: "plannedProgress", lessonContent: "content", lessonMaterials: "materials" }[id];
             current[field] = document.getElementById(id).value;
             if (id === "lessonContent") delete current.flow;
-            data.lessons[selectedDate] = current;
+            current.updatedAt = Date.now();
+            data.lessons[current.id] = current;
             persist();
             if (field === "plannedProgress") renderSchedule();
           });
@@ -1380,7 +1497,7 @@
             ${renderClassSwitcher()}
             <div class="section-head"><div><h3>班級與學生</h3><p>管理「${escapeHtml(classroom.name)}」的班級名稱與學生名單；班級按鈕以 1–${data.classes.length} 編號。</p></div><div class="manage-actions"><button class="btn small" type="button" data-action="add-class">＋ 新增班級</button><button class="btn danger small" type="button" data-action="delete-class">刪除此班級</button></div></div>
             <div class="class-settings"><div class="field"><label for="editClassName">班級名稱</label><input id="editClassName" value="${escapeHtml(classroom.name)}" placeholder="例如：三年一班"></div><button class="btn" type="button" data-action="rename-class">更新名稱</button></div>
-            <div class="management-block"><div class="section-head"><div><h3>學生名單</h3><p>預設座號為 1–16 號及 21–33 號；目前 ${classroom.students.length} 位。可自行新增、刪除或編輯，修改名單不會刪除其他學生的紀錄。</p></div><button class="btn primary small" type="button" data-action="add-student">＋ 新增學生</button></div>
+            <div class="management-block"><div class="section-head"><div><h3>學生名單</h3><p>預設座號為 1–16 號及 21–33 號；座號不設範圍，可新增任意正整數座號。目前 ${classroom.students.length} 位。修改名單不會刪除其他學生的紀錄。</p></div><button class="btn primary small" type="button" data-action="add-student">＋ 新增學生</button></div>
               <div class="student-manage">${classroom.students.length ? classroom.students.map((student) => {
                 const seat = studentSeatNumber(student);
                 return `<div class="student-manage-card"><button class="student-edit" type="button" data-action="edit-student" data-student="${escapeHtml(student.id)}" aria-label="編輯${escapeHtml(student.name)}">${seat === null ? `<strong>${escapeHtml(student.name)}</strong>` : `<strong>${seat}號</strong>${student.name !== `${seat}號` ? `<small>${escapeHtml(student.name)}</small>` : ""}`}</button><button class="icon-btn" type="button" data-action="delete-student" data-student="${escapeHtml(student.id)}" aria-label="刪除${escapeHtml(student.name)}" title="刪除學生">✕</button></div>`;
@@ -1448,7 +1565,7 @@
         persist(); render(); showToast("行事已刪除");
       }
       function addClass() {
-        openModal("新增班級", "新班級會先建立 1–16 號及 21–33 號共 29 位學生；之後可自行調整名單。", '<div class="field"><label for="newClassName">班級名稱</label><input id="newClassName" placeholder="例如：三年一班" maxlength="40"></div>', "建立班級", () => {
+        openModal("新增班級", "新班級會先建立 1–16 號及 21–33 號共 29 位學生；之後可自行調整名單，座號不設範圍。", '<div class="field"><label for="newClassName">班級名稱</label><input id="newClassName" placeholder="例如：三年一班" maxlength="40"></div>', "建立班級", () => {
           const name = document.getElementById("newClassName").value.trim();
           if (!name) { showToast("請輸入班級名稱"); return; }
           const item = makeClass(name);
@@ -1460,13 +1577,13 @@
       function addStudent() {
         const classroom = getClass();
         if (!classroom) return;
-        openModal("新增學生", `新增至「${escapeHtml(classroom.name)}」；可輸入姓名或座號`, '<div class="field"><label for="newStudentName">學生姓名或座號</label><input id="newStudentName" placeholder="例如：5號，或輸入學生姓名" maxlength="40"></div>', "新增學生", () => {
+        openModal("新增學生", `新增至「${escapeHtml(classroom.name)}」；座號可使用任意正整數`, '<div class="field"><label for="newStudentName">學生姓名或座號</label><input id="newStudentName" placeholder="例如：42號，或輸入學生姓名" maxlength="40"></div>', "新增學生", () => {
           const name = document.getElementById("newStudentName").value.trim();
           if (!name) { showToast("請輸入學生姓名"); return; }
           const seatMatch = /^(\d+)號?$/.exec(name);
           const seatNumber = seatMatch ? Number(seatMatch[1]) : null;
-          if (seatMatch && !SEAT_NUMBERS.includes(seatNumber)) {
-            showToast("座號範圍為 1–16 號及 21–33 號");
+          if (seatMatch && (!Number.isSafeInteger(seatNumber) || seatNumber < 1)) {
+            showToast("座號請輸入正整數");
             return;
           }
           if (seatNumber !== null && classroom.students.some((student) => studentSeatNumber(student) === seatNumber)) {
@@ -1652,28 +1769,44 @@
         persist(); render(); showToast("已恢復原節次");
       }
       function saveLesson() {
-        const current = getLesson() || { id: uid(), date: selectedDate };
+        const current = getLesson() || { id: uid(), date: selectedDate, createdAt: Date.now() };
         const values = {
           plannedProgress: document.getElementById("plannedProgress").value.trim(),
           content: document.getElementById("lessonContent").value.trim(),
           materials: document.getElementById("lessonMaterials").value.trim()
         };
         if (!Object.values(values).some(Boolean)) {
-          delete data.lessons[selectedDate];
+          if (selectedPrepLessonId) {
+            delete data.lessons[selectedPrepLessonId];
+            removeLessonReferences(selectedPrepLessonId);
+          }
+          selectedPrepLessonId = "";
           persist(); render(); showToast("空白備課已清除"); return;
         }
-        data.lessons[selectedDate] = { ...current, ...values };
-        delete data.lessons[selectedDate].flow;
-        persist(); render(); showToast("共用備課已儲存");
+        data.lessons[current.id] = { ...current, ...values, id: current.id, date: selectedDate, updatedAt: Date.now() };
+        selectedPrepLessonId = "";
+        persist(); render(); showToast("備課已儲存");
       }
       function deleteLesson() {
-        deleteSavedLesson(selectedDate);
+        deleteSavedLesson(selectedPrepLessonId);
       }
-      function deleteSavedLesson(date) {
-        if (!data.lessons[date]) { showToast("這份共備已不存在"); return; }
-        if (!confirm(`${formatDate(date)} 的共用備課將永久刪除，確定嗎？`)) return;
-        delete data.lessons[date];
-        persist(); render(); showToast("共用備課已刪除");
+      function deleteSavedLesson(id) {
+        const lesson = data.lessons[id];
+        if (!lesson) { showToast("這份備課已不存在"); return; }
+        if (!confirm(`${formatDate(lesson.date)}「${getLessonLabel(lesson, 0)}」將永久刪除，確定嗎？`)) return;
+        delete data.lessons[id];
+        removeLessonReferences(id);
+        if (selectedPrepLessonId === id) selectedPrepLessonId = "";
+        persist(); render(); showToast("備課已刪除");
+      }
+      function removeLessonReferences(id) {
+        Object.values(data.lessonPlans).forEach((plan) => {
+          if (plan.plannedLessonId === id) {
+            plan.plannedLessonId = "";
+            plan.plannedLessonDate = "";
+            plan.plannedSource = "manual";
+          }
+        });
       }
       function updateAttendanceDisplay(classroom, record) {
         const counts = { present: 0, absent: 0, earlyLeave: 0 };
@@ -1787,16 +1920,17 @@
         }
         else if (action === "open-prep") { activeTab = "prep"; render(); }
         else if (action === "edit-saved-lesson") {
-          const date = button.dataset.lessonDate;
-          if (!data.lessons[date]) { showToast("這份共備已不存在"); return; }
-          selectedDate = date;
+          const lesson = data.lessons[button.dataset.lessonId];
+          if (!lesson) { showToast("這份備課已不存在"); return; }
+          selectedDate = lesson.date;
           syncScheduleWeekToDate(selectedDate);
+          selectedPrepLessonId = lesson.id;
           activeTab = "prep";
           render();
         }
         else if (action === "save-lesson") saveLesson();
         else if (action === "delete-lesson") deleteLesson();
-        else if (action === "delete-saved-lesson") deleteSavedLesson(button.dataset.lessonDate);
+        else if (action === "delete-saved-lesson") deleteSavedLesson(button.dataset.lessonId);
         else if (action === "add-student") addStudent();
         else if (action === "edit-student") editStudent(button.dataset.student);
         else if (action === "rename-class") {
@@ -1826,26 +1960,28 @@
         if (!source) return;
         const { scheduleClass: classId, scheduleDate: date } = source.dataset;
         const period = Number(source.dataset.schedulePeriod);
-        const selectedLessonDate = source.value.startsWith("lesson:") ? source.value.slice("lesson:".length) : "";
-        const selectedLesson = selectedLessonDate ? data.lessons[selectedLessonDate] : null;
+        const selectedLessonId = source.value.startsWith("lesson:") ? source.value.slice("lesson:".length) : "";
+        const selectedLesson = selectedLessonId ? data.lessons[selectedLessonId] : null;
         const plannedInputs = [...document.querySelectorAll(".schedule-progress-input[data-progress-field='plannedOverride']")]
           .filter((input) => input.dataset.scheduleClass === classId && input.dataset.scheduleDate === date && Number(input.dataset.schedulePeriod) === period);
         const sourceSelects = [...document.querySelectorAll("[data-planned-source]")]
           .filter((select) => select.dataset.scheduleClass === classId && select.dataset.scheduleDate === date && Number(select.dataset.schedulePeriod) === period);
         const plan = getLessonPlan(classId, date, period);
-        if (selectedLessonDate) {
+        if (selectedLessonId) {
           if (!selectedLesson?.plannedProgress?.trim()) { source.value = "manual"; return; }
           plan.plannedOverride = "";
           plan.plannedSource = "lesson";
-          plan.plannedLessonDate = selectedLessonDate;
+          plan.plannedLessonId = selectedLessonId;
+          plan.plannedLessonDate = "";
           plannedInputs.forEach((input) => { input.value = selectedLesson.plannedProgress; });
-          sourceSelects.forEach((select) => { select.value = `lesson:${selectedLessonDate}`; });
+          sourceSelects.forEach((select) => { select.value = `lesson:${selectedLessonId}`; });
         } else {
-          const currentLessonDate = getPlannedLessonDate(plan, date);
-          const currentValue = plannedInputs[0]?.value || (currentLessonDate ? data.lessons[currentLessonDate].plannedProgress : "");
+          const currentLessonId = getPlannedLessonId(plan, date);
+          const currentValue = plannedInputs[0]?.value || (currentLessonId ? data.lessons[currentLessonId].plannedProgress : "");
           plan.plannedOverride = currentValue;
           plan.plannedSource = "manual";
           plan.plannedLessonDate = "";
+          plan.plannedLessonId = "";
           plannedInputs.forEach((input) => { input.value = currentValue; });
           sourceSelects.forEach((select) => { select.value = "manual"; });
         }
@@ -1863,6 +1999,7 @@
           plan.plannedOverride = input.value;
           plan.plannedSource = "manual";
           plan.plannedLessonDate = "";
+          plan.plannedLessonId = "";
           data.lessonPlans[lessonPlanKey(classId, date, period)] = plan;
           persist();
         }
@@ -1954,10 +2091,19 @@
       document.getElementById("recordDate").addEventListener("change", (event) => {
         if (event.target.value) {
           selectedDate = event.target.value;
+          selectedPrepLessonId = "";
           setDailyPeriodForDate(selectedClassId, selectedDate);
           syncScheduleWeekToDate(selectedDate);
           render();
         }
+      });
+      document.getElementById("recordDate").parentElement.querySelector('[data-action="today-date"]').addEventListener("click", () => {
+        const now = new Date();
+        selectedDate = dateString(now);
+        selectedPrepLessonId = "";
+        setDailyPeriodForDate(selectedClassId, selectedDate);
+        syncScheduleWeekToDate(defaultWeekDate(now));
+        render();
       });
       document.getElementById("holidayToggle").addEventListener("change", (event) => {
         if (event.target.checked) data.holidays[selectedDate] = true;
