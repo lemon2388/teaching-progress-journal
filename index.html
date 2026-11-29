@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f3">
+  <meta name="description" content="記錄各班教學進度、出缺席與課堂狀況的教學手帳。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <title>教學進度手帳</title>
   <style>
     :root {
@@ -277,6 +283,7 @@
         <div><div class="title-row"><h1 id="appTitle">教學進度手帳</h1><button type="button" class="title-edit-button" data-action="edit-title" aria-label="修改手帳名稱" title="修改手帳名稱">✎</button></div><p>把每一堂課，好好記下來</p></div>
       </div>
       <div class="today-label" id="todayLabel"></div>
+      <button type="button" class="btn small" id="installApp" hidden>安裝 App</button>
       <details class="sync-panel" id="syncPanel">
         <summary id="syncStatus">雲端同步：尚未設定</summary>
         <div class="sync-panel-content">
@@ -1891,6 +1898,43 @@
       initializeDriveControls();
       window.addEventListener("focus", pollCloudChanges);
       window.setInterval(updateCurrentTime, 30_000);
+
+      const installButton = document.getElementById("installApp");
+      let installPrompt = null;
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (!isStandalone) installButton.hidden = false;
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installButton.hidden = true;
+        showToast("教學進度手帳已安裝");
+      });
+      installButton.addEventListener("click", async () => {
+        if (installPrompt) {
+          const prompt = installPrompt;
+          installPrompt = null;
+          await prompt.prompt();
+          const { outcome } = await prompt.userChoice;
+          if (outcome === "accepted") installButton.hidden = true;
+          else installButton.textContent = "安裝說明";
+          return;
+        }
+        const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent)
+          || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const instructions = isAppleMobile
+          ? "在 Safari 點「分享」→「加入主畫面」，即可從主畫面以獨立全螢幕方式開啟。"
+          : "開啟瀏覽器選單，選擇「安裝教學進度手帳」或「加入主畫面」，即可從桌面或主畫面獨立開啟。";
+        openModal("安裝到裝置", "安裝後可從手機主畫面或電腦桌面直接開啟。", `<p class="schedule-help">${instructions}</p>`, "知道了", closeModal);
+      });
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+          console.error("Service worker registration failed:", error);
+        });
+      }
     })();
   </script>
 </body>
