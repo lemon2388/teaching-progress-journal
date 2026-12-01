@@ -94,7 +94,7 @@
     .agenda-entry-actions { display: flex; gap: 5px; }
     .calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .calendar-month-nav { display: flex; align-items: center; gap: 6px; }
-    .calendar-month-label { min-width: 108px; color: #5b3827; font-size: 16px; text-align: center; }
+    .calendar-month-label { min-width: 108px; color: #5b3827; font-size: 16px; text-align: left; }
     .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .calendar-weekdays { margin-bottom: 4px; }
     .calendar-weekdays span { padding: 6px 2px; color: #70584a; font-size: 12px; font-weight: 700; text-align: center; }
@@ -102,7 +102,7 @@
     .calendar-day.other-month { background: #fafbf8; color: #89948d; }
     .calendar-day.today { border-color: #76a68a; box-shadow: inset 0 0 0 1px #76a68a; }
     .calendar-day.selected { background: #eff7f1; }
-    .calendar-day-number { font-size: 14px; font-weight: 750; line-height: 1.2; }
+    .calendar-day-number { font-size: 16px; font-weight: 750; line-height: 1.2; }
     .calendar-lunar-date { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
     .calendar-lunar-date.lunar-special-day { color: #8f2945; font-weight: 750; }
     .calendar-event-markers { display: grid; width: 100%; gap: 2px; margin-top: 2px; }
@@ -325,11 +325,11 @@
       .agenda-entry-note { font-size: 14px; }
       .calendar-toolbar { align-items: stretch; flex-direction: column; }
       .calendar-month-nav { justify-content: center; }
-      .calendar-month-label { min-width: 116px; font-size: 17px; }
+      .calendar-month-label { min-width: 116px; font-size: 17px; text-align: center; }
       .calendar-weekdays, .calendar-grid { gap: 2px; }
       .calendar-weekdays span { padding: 5px 1px; font-size: 13px; }
       .calendar-day { min-height: 84px; gap: 2px; padding: 3px; border-radius: 6px; }
-      .calendar-day-number { font-size: 13px; }
+      .calendar-day-number { font-size: 15px; }
       .calendar-lunar-date { font-size: clamp(8px, 2.4vw, 10px); }
       .calendar-event-marker { padding: 2px; font-size: 9px; }
       .calendar-selected-event { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -1578,7 +1578,7 @@
                       <button type="button" class="btn small" data-action="open-weekly-progress-slot" data-class-id="${escapeHtml(classroom.id)}" data-date="${day.date}" data-period="${day.sessions[0].period}">編輯</button>
                     </div>
                     <div class="weekly-progress-details">
-                      <div><strong>實際教到</strong>${actualSessions.length ? `<div class="weekly-progress-entry">${actualSessions.map((session) => escapeHtml(session.actual)).join("、")}</div>` : "尚未記錄"}</div>
+                      <div><strong>實際教到</strong>${actualSessions.length ? `<div class="weekly-progress-entry">${actualSessions.map((session) => escapeHtml(session.actual)).join("｜")}</div>` : "尚未記錄"}</div>
                       <div><strong>請假名單</strong>${attendedSessions.length ? attendedSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${session.absentSeats.length ? `${session.absentSeats.join("、")} 號` : "無"}</div>`).join("") : "未登記"}</div>
                       <div><strong>特殊狀況</strong>${specialSessions.length ? specialSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${escapeHtml(session.specialSituation)}</div>`).join("") : "無"}</div>
                     </div>
@@ -1698,12 +1698,12 @@
               <button type="button" class="btn primary small" data-action="add-calendar-event">＋ 新增行事</button>
             </div>
             <div class="calendar-toolbar">
+              <strong class="calendar-month-label">${escapeHtml(new Intl.DateTimeFormat("zh-TW", { year: "numeric", month: "long" }).format(monthStart))}</strong>
               <div class="calendar-month-nav">
                 <button type="button" class="btn small" data-action="calendar-month" data-offset="-1" aria-label="上個月">‹</button>
                 <button type="button" class="btn small" data-action="calendar-today">今天</button>
                 <button type="button" class="btn small" data-action="calendar-month" data-offset="1" aria-label="下個月">›</button>
               </div>
-              <strong class="calendar-month-label">${escapeHtml(new Intl.DateTimeFormat("zh-TW", { year: "numeric", month: "long" }).format(monthStart))}</strong>
             </div>
             <div class="calendar-weekdays" aria-hidden="true">${weekdays.map((day) => `<span>${day}</span>`).join("")}</div>
             <div class="calendar-grid" role="grid" aria-label="${year}年${month + 1}月">${calendarCells}</div>
