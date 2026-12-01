@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <title>教學進度手帳</title>
   <style>
@@ -30,221 +30,231 @@
       background: var(--canvas);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; background: var(--canvas); }
+    body { margin: 0; min-width: 320px; background: var(--canvas); font-size: 18px; }
     button, input, textarea, select { font: inherit; }
     button { cursor: pointer; }
     .app { max-width: 1280px; margin: auto; padding: 28px 34px 52px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
     .brand { display: flex; align-items: center; gap: 13px; }
-    .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; color: white; background: var(--green); border-radius: 14px; font-size: 22px; box-shadow: 0 5px 12px #2f705b30; }
-    h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
+    .brand-mark { display: block; width: 44px; height: 44px; object-fit: cover; border-radius: 14px; box-shadow: 0 5px 12px #2f705b30; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: .02em; }
     .title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     #appTitle { max-width: min(60vw, 560px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .title-edit-button { width: 25px; height: 25px; padding: 0; border: 1px solid #dfe6df; border-radius: 7px; background: #f8faf7; color: #64746b; font-size: 13px; }
+    .title-edit-button { width: 25px; height: 25px; padding: 0; border: 1px solid #dfe6df; border-radius: 7px; background: #f8faf7; color: #64746b; font-size: 15px; }
     .title-edit-button:hover { border-color: #a9c5b2; color: var(--green-dark); }
-    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
     .today-label { color: var(--muted); font-size: 13px; }
     .sync-panel { position: relative; z-index: 3; }
-    .sync-panel summary { padding: 8px 11px; border: 1px solid #dfe6df; border-radius: 9px; background: white; color: var(--green-dark); font-size: 12px; font-weight: 650; cursor: pointer; list-style: none; white-space: nowrap; }
+    .sync-panel summary { padding: 8px 11px; border: 1px solid #dfe6df; border-radius: 9px; background: white; color: var(--green-dark); font-size: 14px; font-weight: 650; cursor: pointer; list-style: none; white-space: nowrap; }
     .sync-panel summary::-webkit-details-marker { display: none; }
     .sync-panel[open] summary { border-radius: 9px 9px 0 0; }
     .sync-panel-content { position: absolute; top: 100%; right: 0; display: grid; gap: 10px; width: min(390px, calc(100vw - 32px)); padding: 14px; border: 1px solid #dfe6df; border-radius: 10px; background: white; box-shadow: var(--shadow); }
-    .sync-panel-content p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
-    .sync-panel-content a { color: var(--green-dark); font-size: 11px; font-weight: 650; }
+    .sync-panel-content p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .sync-panel-content a { color: var(--green-dark); font-size: 13px; font-weight: 650; }
     .sync-panel-content form { display: grid; gap: 8px; }
     .sync-data-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .sync-data-actions input[type="file"] { display: none; }
-    .sync-panel-content label { display: grid; gap: 4px; color: #56675e; font-size: 11px; font-weight: 650; }
-    .sync-panel-content input { width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid #dfe6df; border-radius: 7px; color: var(--ink); font-size: 12px; }
+    .sync-panel-content label { display: grid; gap: 4px; color: #56675e; font-size: 13px; font-weight: 650; }
+    .sync-panel-content input { width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid #dfe6df; border-radius: 7px; color: var(--ink); font-size: 14px; }
     .sync-panel-content .sync-message { min-height: 1em; color: var(--green-dark); font-weight: 600; }
     .sync-panel-content .sync-warning { color: #80551f; }
     .sync-panel-content [hidden] { display: none !important; }
+    .journal-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding-top: 9px; border-top: 1px solid var(--line); }
+    .journal-status p { min-width: 0; overflow-wrap: anywhere; }
+    .journal-status strong { color: #5b3827; }
     .topbar { flex-wrap: wrap; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
     .sidebar, .panel, .main-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
     .content { min-width: 0; }
     #scheduleOverview[hidden], #mainView[hidden] { display: none; }
     .page-heading { display: flex; justify-content: flex-end; align-items: flex-end; gap: 16px; margin: 2px 0 18px; }
-    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 750; margin-bottom: 6px; }
-    h2 { margin: 0; font-size: 25px; letter-spacing: .01em; }
-    .date-control { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 750; margin-bottom: 6px; }
+    h2 { margin: 0; font-size: 27px; letter-spacing: .01em; }
+    .date-control { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
     .record-date-control { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-    .holiday-toggle { display: inline-flex; align-items: center; gap: 5px; color: #66776d; font-size: 11px; white-space: nowrap; }
+    .holiday-toggle { display: inline-flex; align-items: center; gap: 5px; color: #66776d; font-size: 13px; white-space: nowrap; }
     .holiday-toggle input { width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--green); }
     input[type="date"] { width: 145px; }
     .tabs { display: flex; gap: 5px; padding: 5px; margin-bottom: 16px; width: max-content; max-width: 100%; overflow-x: auto; background: #eceedf; border-radius: 11px; }
-    .tab { border: 0; border-radius: 8px; padding: 9px 15px; color: #64746b; background: transparent; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .tab { border: 0; border-radius: 8px; padding: 9px 15px; color: #64746b; background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; }
     .tab.active { background: white; color: var(--green-dark); box-shadow: 0 2px 6px #243a3014; }
     .main-card { padding: 22px; }
     .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
-    .section-head h3 { margin: 0; font-size: 16px; }
-    .section-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .section-head h3 { margin: 0; font-size: 18px; }
+    .section-head p { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
     .attendance-summary { display: flex; gap: 7px; flex-wrap: wrap; }
-    .summary-chip { border-radius: 999px; background: #f4f6f2; color: #5e7065; font-size: 11px; padding: 6px 9px; }
+    .summary-chip { border-radius: 999px; background: #f4f6f2; color: #5e7065; font-size: 13px; padding: 6px 9px; }
     .summary-chip b { color: var(--ink); margin-right: 3px; }
     .agenda-list { display: grid; gap: 9px; }
     .agenda-entry { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 13px; border: 1px solid #e3e9e2; border-radius: 10px; background: #fafbf8; }
-    .agenda-entry-date { color: #53675c; font-size: 11px; font-weight: 650; }
-    .agenda-entry-title { color: var(--ink); font-size: 13px; font-weight: 700; }
-    .agenda-entry-note { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .agenda-entry-date { color: #53675c; font-size: 13px; font-weight: 650; }
+    .agenda-entry-title { color: var(--ink); font-size: 15px; font-weight: 700; }
+    .agenda-entry-note { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
     .agenda-entry-actions { display: flex; gap: 5px; }
     .schedule-agenda-events { display: grid; gap: 3px; margin-top: 4px; }
-    .schedule-agenda-event { display: block; padding: 2px 4px; overflow-wrap: anywhere; border-radius: 4px; background: #fff0d6; color: #80551f; font-size: 12px; font-weight: 650; line-height: 1.3; }
-    .daily-agenda-note { margin: -5px 0 14px; padding: 9px 11px; border: 1px solid #f0dfc0; border-radius: 8px; background: #fff9ee; color: #80551f; font-size: 11px; line-height: 1.5; }
+    .schedule-agenda-event { display: block; padding: 2px 4px; overflow-wrap: anywhere; border-radius: 4px; background: #fff0d6; color: #80551f; font-size: 14px; font-weight: 650; line-height: 1.3; }
+    .daily-agenda-note { margin: -5px 0 14px; padding: 9px 11px; border: 1px solid #f0dfc0; border-radius: 8px; background: #fff9ee; color: #80551f; font-size: 13px; line-height: 1.5; }
     .daily-agenda-note strong { margin-right: 6px; }
     .absent-entry { display: grid; gap: 7px; margin-bottom: 15px; padding: 12px; border: 1px solid #e3e9e2; border-radius: 10px; background: #fafbf8; }
-    .absent-entry label { color: #56675e; font-size: 12px; font-weight: 650; }
-    .absent-entry small { color: #89948d; font-size: 10px; line-height: 1.5; }
+    .absent-entry label { color: #56675e; font-size: 14px; font-weight: 650; }
+    .absent-entry small { color: #89948d; font-size: 12px; line-height: 1.5; }
     .absent-input-row { display: flex; gap: 8px; }
     .absent-input-row input { flex: 1; min-width: 0; }
     .seat-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 7px; width: min(100%, 580px); }
-    .seat-chip { width: 100%; min-width: 0; height: 36px; border: 1px solid transparent; border-radius: 8px; font-size: clamp(9px, 2.5vw, 13px); font-weight: 700; transition: transform .12s, box-shadow .12s; }
+    .seat-chip { width: 100%; min-width: 0; height: 36px; border: 1px solid transparent; border-radius: 8px; font-size: clamp(11px, 2.5vw, 15px); font-weight: 700; transition: transform .12s, box-shadow .12s; }
     .seat-chip:hover { transform: translateY(-1px); box-shadow: 0 3px 8px #263b351c; }
     .seat-chip.status-present, .legend-dot.status-present { background: #e6f3eb; border-color: #cfe7d7; color: #337451; }
     .seat-chip.status-absent, .legend-dot.status-absent { background: #fbecea; border-color: #f3d9d5; color: #ad5147; }
     .seat-chip.status-earlyLeave, .legend-dot.status-earlyLeave { background: #fff1dc; border-color: #f0dfc0; color: #a76a1e; }
-    .attendance-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; color: #6f7c74; font-size: 11px; }
+    .attendance-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; color: #6f7c74; font-size: 13px; }
     .attendance-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend-dot { width: 13px; height: 13px; border: 1px solid transparent; border-radius: 4px; }
-    .attendance-hint { margin: 0 0 12px; color: #89948d; font-size: 10px; }
+    .attendance-hint { margin: 0 0 12px; color: #89948d; font-size: 12px; }
     .schedule-panel { margin-bottom: 16px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: var(--shadow); }
     .schedule-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .schedule-head h3 { margin: 0; font-size: 14px; }
-    .schedule-head p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .schedule-head h3 { margin: 0; font-size: 16px; }
+    .schedule-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
     .schedule-head-actions, .week-nav { display: flex; align-items: center; gap: 5px; }
     .schedule-head-actions { flex-wrap: wrap; justify-content: flex-end; }
-    .week-nav .btn { padding: 6px 8px; font-size: 10px; white-space: nowrap; }
+    .week-nav .btn { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
     .schedule-day-switcher { display: none; }
-    .schedule-day-btn { min-width: 0; padding: 7px 3px; border: 1px solid #dfe6df; border-radius: 7px; background: #f8faf7; color: #64746b; font-size: 12px; font-weight: 650; }
+    .schedule-day-btn { min-width: 0; padding: 7px 3px; border: 1px solid #dfe6df; border-radius: 7px; background: #f8faf7; color: #64746b; font-size: 14px; font-weight: 650; }
     .schedule-day-btn.active { border-color: var(--green); background: var(--green); color: white; }
     .schedule-table .mobile-day-hidden { display: table-cell; }
     .schedule-table-wrap { overflow-x: auto; }
     .schedule-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .schedule-table th { min-width: 0; padding: 7px 5px; background: #f8f9f6; color: #5b3827; font-size: 12px; font-weight: 650; text-align: center; vertical-align: top; }
+    .schedule-table th { min-width: 0; padding: 7px 5px; background: #f8f9f6; color: #5b3827; font-size: 14px; font-weight: 650; text-align: center; vertical-align: top; }
     .schedule-table th:first-child { width: 48px; min-width: 48px; padding-right: 3px; padding-left: 3px; }
     .schedule-table th:first-child small.period-time-stack { display: grid; justify-items: center; gap: 0; color: #828f85; font-size: 9px; line-height: 1; white-space: normal; }
     .period-time-stack span { display: block; }
     .period-time-stack span:nth-child(2) { font-size: 9px; line-height: .8; }
     .schedule-table tr > :not(:first-child) { border-left: 2px solid #d8e0d8; }
     .schedule-table thead th { border-bottom: 2px solid #d8e0d8; }
-    .schedule-table th small { display: block; margin-top: 3px; color: #624a3d; font-size: 9px; font-weight: 600; }
-    .schedule-table td { min-width: 0; padding: 3px; border-top: 1px solid #edf0eb; color: #53645b; font-size: 9px; line-height: 1.45; vertical-align: top; }
-    .schedule-table .lunch-row th { padding: 5px; background: #f0f2ed; color: #7e8981; font-size: 9px; text-align: center; }
+    .schedule-table th small { display: block; margin-top: 3px; color: #624a3d; font-size: 11px; font-weight: 600; }
+    .schedule-table td { min-width: 0; padding: 3px; border-top: 1px solid #edf0eb; color: #53645b; font-size: 11px; line-height: 1.45; vertical-align: top; }
+    .schedule-table .lunch-row th { padding: 5px; background: #f0f2ed; color: #7e8981; font-size: 11px; text-align: center; }
     .schedule-table .holiday-day { background: #fff7e8; }
-    .holiday-mark { display: inline-block; margin-left: 3px; color: #a66a1e; font-size: 9px; font-weight: 700; }
+    .holiday-mark { display: inline-block; margin-left: 3px; color: #a66a1e; font-size: 11px; font-weight: 700; }
     .schedule-slot { display: grid; width: 100%; min-width: 0; min-height: 105px; gap: 4px; padding: 4px; overflow: hidden; border: 1px solid #e6ebe5; border-radius: 8px; background: white; color: #6d7a72; }
     .schedule-slot.active { border-color: #76a68a; background: #eff7f1; }
-    .schedule-slot strong { color: var(--green-dark); font-size: 11px; }
+    .schedule-slot strong { color: var(--green-dark); font-size: 13px; }
     .schedule-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
-    .schedule-open { min-width: 0; overflow: hidden; padding: 0; border: 0; background: transparent; color: var(--green-dark); font-size: 11px; font-weight: 700; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .schedule-open { min-width: 0; overflow: hidden; padding: 0; border: 0; background: transparent; color: var(--green-dark); font-size: 13px; font-weight: 700; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
     .schedule-open:hover { text-decoration: underline; }
-    .schedule-reschedule, .schedule-clear { flex: 0 0 auto; padding: 2px 3px; border: 1px solid #dfe8df; border-radius: 6px; background: #fff; color: #64746b; font-size: 9px; }
+    .schedule-reschedule, .schedule-clear { flex: 0 0 auto; padding: 2px 3px; border: 1px solid #dfe8df; border-radius: 6px; background: #fff; color: #64746b; font-size: 11px; }
     .schedule-reschedule:hover { border-color: #a9c5b2; color: var(--green-dark); }
     .schedule-clear { border-color: #eadfdf; color: #a45b54; }
     .schedule-clear:hover { border-color: #d7aaa5; color: #8e3f38; }
-    .rescheduled-label { display: flex; align-items: center; justify-content: space-between; gap: 3px; color: #8d7447; font-size: 9px; white-space: nowrap; }
-    .schedule-restore { padding: 3px 5px; border: 1px solid #eadfca; border-radius: 6px; background: #fffaf1; color: #8d7447; font-size: 9px; white-space: nowrap; }
+    .rescheduled-label { display: flex; align-items: center; justify-content: space-between; gap: 3px; color: #8d7447; font-size: 11px; white-space: nowrap; }
+    .schedule-restore { padding: 3px 5px; border: 1px solid #eadfca; border-radius: 6px; background: #fffaf1; color: #8d7447; font-size: 11px; white-space: nowrap; }
     .schedule-restore:hover { border-color: #d8c49d; }
-    .schedule-source-select { width: 100%; min-width: 0; padding: 3px; border-radius: 6px; font-size: 9px; }
-    .schedule-progress-input { width: 100%; min-width: 0; padding: 4px; border-radius: 6px; font-size: 11px; }
+    .schedule-source-select { width: 100%; min-width: 0; padding: 3px; border-radius: 6px; font-size: 11px; }
+    .schedule-progress-input { width: 100%; min-width: 0; padding: 4px; border-radius: 6px; font-size: 13px; }
+    .schedule-progress-input[data-progress-field="actualProgress"] { min-height: 58px; padding: 8px; line-height: 1.4; }
     .unscheduled { display: block; padding: 8px; color: #bdc5bf; text-align: center; }
-    .rescheduled-out { display: block; padding: 8px; color: #8d7447; text-align: center; font-size: 9px; }
+    .rescheduled-out { display: block; padding: 8px; color: #8d7447; text-align: center; font-size: 11px; }
     .daily-class-switcher { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 15px; }
-    .class-number-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; max-width: 140px; height: 34px; padding: 0 10px; overflow: hidden; border: 1px solid #dfe6df; border-radius: 9px; background: #f8faf7; color: #64746b; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .class-number-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; max-width: 140px; height: 34px; padding: 0 10px; overflow: hidden; border: 1px solid #dfe6df; border-radius: 9px; background: #f8faf7; color: #64746b; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .class-number-btn:hover { border-color: #a9c5b2; background: #f0f7f1; }
     .class-number-btn.active { border-color: var(--green); background: var(--green); color: white; }
     .manage-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .timetable-editor-wrap { max-height: 55vh; overflow: auto; }
-    .schedule-help { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .schedule-help { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
     .timetable-editor { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .timetable-editor th, .timetable-editor td { padding: 6px; border: 1px solid var(--line); text-align: left; }
-    .timetable-editor th { position: sticky; top: 0; background: #f8f9f6; color: var(--muted); font-size: 13px; }
-    .timetable-editor td:first-child { width: 48px; background: #fafbf8; font-size: 12px; white-space: nowrap; }
+    .timetable-editor th { position: sticky; top: 0; background: #f8f9f6; color: var(--muted); font-size: 15px; }
+    .timetable-editor td:first-child { width: 48px; background: #fafbf8; font-size: 14px; white-space: nowrap; }
     .timetable-editor td:first-child small.period-time-stack { display: grid; justify-items: center; color: #828f85; font-size: 9px; line-height: 1; white-space: normal; }
-    .timetable-editor .timetable-lunch td { padding: 4px; background: #f0f2ed; color: #7e8981; font-size: 10px; text-align: center; }
-    .timetable-editor select { width: 100%; min-width: 0; padding: 6px 3px; font-size: 12px; }
+    .timetable-editor .timetable-lunch td { padding: 4px; background: #f0f2ed; color: #7e8981; font-size: 12px; text-align: center; }
+    .timetable-editor select { width: 100%; min-width: 0; padding: 6px 3px; font-size: 14px; }
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 19px; }
     .field { display: grid; gap: 7px; }
     .field.full { grid-column: 1 / -1; }
-    .field label, .field-label { color: #56675e; font-size: 12px; font-weight: 650; }
-    .field small { color: #929b95; font-size: 10px; font-weight: 400; }
+    .field label, .field-label { color: #56675e; font-size: 14px; font-weight: 650; }
+    .field small { color: #929b95; font-size: 12px; font-weight: 400; }
     input, textarea, select { width: 100%; border: 1px solid #dfe5df; border-radius: 8px; background: white; padding: 10px 11px; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
     input:focus, textarea:focus, select:focus { border-color: #82aa92; box-shadow: 0 0 0 3px #2f705b13; }
     textarea { min-height: 92px; resize: vertical; line-height: 1.7; }
     input::placeholder, textarea::placeholder { color: #b2bab4; }
     .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
-    .save-state { color: #86928a; font-size: 11px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); padding: 9px 13px; font-size: 12px; font-weight: 650; }
+    .save-state { color: #86928a; font-size: 13px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); padding: 9px 13px; font-size: 14px; font-weight: 650; }
     .btn:hover { background: #f8faf7; }
     .btn.primary { color: white; background: var(--green); border-color: var(--green); }
     .btn.primary:hover { background: var(--green-dark); }
     .btn.danger { color: var(--red); }
-    .btn.small { padding: 6px 9px; font-size: 11px; }
+    .btn.small { padding: 6px 9px; font-size: 13px; }
     .icon-btn { display: inline-grid; place-items: center; width: 29px; height: 29px; border: 0; border-radius: 7px; background: transparent; color: #87918a; }
     .icon-btn:hover { background: #f3f5f2; color: var(--ink); }
     .lesson-banner { display: flex; align-items: flex-start; gap: 12px; padding: 14px; margin-bottom: 18px; border: 1px solid #dcebe1; border-radius: 11px; background: #f4faf5; }
     .lesson-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; background: #e2f0e6; border-radius: 9px; }
-    .lesson-banner strong { font-size: 12px; }
-    .lesson-banner p { margin: 4px 0 0; color: #718078; font-size: 11px; line-height: 1.6; }
-    .lesson-link { margin-left: auto; white-space: nowrap; font-size: 11px; color: var(--green); border: 0; background: transparent; font-weight: 650; padding: 4px; }
+    .lesson-banner strong { font-size: 14px; }
+    .lesson-banner p { margin: 4px 0 0; color: #718078; font-size: 13px; line-height: 1.6; }
+    .lesson-link { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--green); border: 0; background: transparent; font-weight: 650; padding: 4px; }
     .lesson-link:hover { text-decoration: underline; }
-    .empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: 12px; }
-    .empty .empty-icon { font-size: 26px; margin-bottom: 8px; }
+    .empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: 14px; }
+    .empty .empty-icon { font-size: 28px; margin-bottom: 8px; }
     .student-manage { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
     .student-manage-card { display: flex; align-items: center; min-width: 0; gap: 4px; padding: 4px 5px 4px 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
     .student-edit { display: grid; flex: 1; min-width: 0; gap: 2px; padding: 3px 0; border: 0; background: transparent; color: var(--ink); text-align: left; }
-    .student-edit strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-    .student-edit small { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .student-edit strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .student-edit small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
     .lesson-progress-panel { display: grid; gap: 13px; padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: #fcfdfa; }
-    .lesson-progress-head h3 { margin: 0; font-size: 14px; }
-    .lesson-progress-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .lesson-progress-head h3 { margin: 0; font-size: 16px; }
+    .lesson-progress-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .progress-selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .attendance-timetable { margin: 14px 0 20px; }
     .attendance-timetable-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .attendance-timetable-head h3 { margin: 0; color: #5b3827; font-size: 14px; }
+    .attendance-timetable-head h3 { margin: 0; color: #5b3827; font-size: 16px; }
     .attendance-week-nav { display: flex; gap: 5px; }
     .attendance-slot { display: grid; width: 100%; min-width: 0; min-height: 72px; gap: 4px; padding: 6px; border: 1px solid #e6ebe5; border-radius: 8px; background: #fff; color: #53645b; text-align: left; }
-    .attendance-slot strong { overflow: hidden; color: var(--green-dark); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-    .attendance-slot small { color: #78857d; font-size: 12px; line-height: 1.3; }
+    .attendance-slot strong { overflow: hidden; color: var(--green-dark); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+    .attendance-slot small { color: #78857d; font-size: 14px; line-height: 1.3; }
     .attendance-slot.active { border-color: #76a68a; background: #eff7f1; box-shadow: inset 0 0 0 1px #76a68a; }
     .attendance-slot:hover { border-color: var(--green); }
     .situation-cell { min-width: 90px; padding: 4px !important; }
-    .situation-cell > strong { color: var(--green-dark); font-size: 11px; }
-    .student-situation-input { display: block; width: 100%; min-width: 0; min-height: 66px; padding: 6px; border: 1px solid #e1e8e1; border-radius: 6px; background: #fff; color: var(--ink); font-size: 10px; line-height: 1.4; resize: vertical; }
+    .situation-cell > strong { color: var(--green-dark); font-size: 13px; }
+    .student-situation-input { display: block; width: 100%; min-width: 0; min-height: 66px; padding: 6px; border: 1px solid #e1e8e1; border-radius: 6px; background: #fff; color: var(--ink); font-size: 12px; line-height: 1.4; resize: vertical; }
     .student-situation-input:focus { border-color: var(--green); outline: 2px solid #287d5520; }
     .class-settings { display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: end; }
     .class-settings .field { min-width: 0; }
     .management-block { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 20px; }
-    .management-block h4 { margin: 0 0 12px; font-size: 13px; }
+    .management-block h4 { margin: 0 0 12px; font-size: 15px; }
     .lesson-list { display: grid; gap: 9px; }
     .lesson-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; }
-    .lesson-card h4 { margin: 0; font-size: 12px; }
-    .lesson-card p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; white-space: pre-line; }
-    .lesson-date { color: var(--green); font-size: 10px; margin-bottom: 4px; }
+    .lesson-card h4 { margin: 0; font-size: 14px; }
+    .lesson-card p { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; white-space: pre-line; }
+    .lesson-date { color: var(--green); font-size: 12px; margin-bottom: 4px; }
     .lesson-actions { display: flex; gap: 3px; flex-shrink: 0; }
+    .weekly-progress-class-nav { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 16px; }
+    .weekly-progress-class-nav .btn { border-color: #d7c8bb; color: #5b3827; }
     .weekly-progress-list { display: grid; gap: 14px; }
-    .weekly-progress-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-    .weekly-progress-card h3 { margin: 0 0 12px; color: var(--green-dark); font-size: 16px; }
-    .weekly-progress-rows { display: grid; gap: 9px; }
-    .weekly-progress-row { display: grid; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid #e6ebe5; border-radius: 9px; background: #fafbf8; }
-    .weekly-progress-meta { display: grid; gap: 4px; color: #53675c; }
-    .weekly-progress-meta strong { color: var(--ink); font-size: 13px; }
-    .weekly-progress-meta small { color: var(--muted); font-size: 11px; }
-    .weekly-progress-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .weekly-progress-details p { min-width: 0; margin: 0; color: #53645b; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-    .weekly-progress-details strong { display: block; margin-bottom: 2px; color: var(--green-dark); }
-    .weekly-progress-empty { color: var(--muted); font-size: 12px; }
-    .notice { margin-top: 18px; padding: 11px 13px; background: #f8f8f3; color: #7d8981; border-radius: 9px; font-size: 10px; line-height: 1.6; }
+    .weekly-progress-row { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; border: 1px solid #e6ebe5; border-radius: 9px; background: #fafbf8; }
+    .weekly-progress-class { color: #5b3827; font-size: 15px; }
+    .weekly-progress-content { min-width: 0; }
+    .weekly-progress-record-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .weekly-progress-meta { display: grid; gap: 4px; color: #5b3827; }
+    .weekly-progress-meta strong { color: #5b3827; font-size: 15px; }
+    .weekly-progress-meta small { color: #70584a; font-size: 13px; }
+    .weekly-progress-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; color: #5b3827; }
+    .weekly-progress-details > div { min-width: 0; color: #5b3827; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .weekly-progress-details strong { display: block; margin-bottom: 3px; color: #5b3827; }
+    .weekly-progress-entry + .weekly-progress-entry { margin-top: 4px; }
+    .weekly-progress-entry-label { color: #70584a; font-weight: 650; }
+    .weekly-progress-row .btn { border-color: #d7c8bb; color: #5b3827; }
+    .weekly-progress-empty { color: #70584a; font-size: 14px; }
+    .mark-all-present { white-space: nowrap; }
+    .notice { margin-top: 18px; padding: 11px 13px; background: #f8f8f3; color: #7d8981; border-radius: 9px; font-size: 12px; line-height: 1.6; }
     .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 20; padding: 18px; background: #1d2b2580; align-items: center; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .modal { width: min(570px, 100%); max-height: min(90vh, 760px); overflow: auto; padding: 22px; background: white; border-radius: 16px; box-shadow: 0 20px 60px #10221840; }
     .modal.wide { width: min(1000px, 100%); }
     .modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
-    .modal-head h3 { margin: 0; font-size: 17px; }
-    .modal-head p { color: var(--muted); font-size: 11px; margin: 5px 0 0; }
-    .modal-close { border: 0; background: transparent; font-size: 21px; color: var(--muted); }
+    .modal-head h3 { margin: 0; font-size: 19px; }
+    .modal-head p { color: var(--muted); font-size: 13px; margin: 5px 0 0; }
+    .modal-close { border: 0; background: transparent; font-size: 23px; color: var(--muted); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-    .toast { position: fixed; z-index: 30; bottom: 22px; left: 50%; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; background: #263b35; color: white; border-radius: 9px; padding: 10px 15px; font-size: 12px; box-shadow: var(--shadow); transition: .2s; }
+    .toast { position: fixed; z-index: 30; bottom: 22px; left: 50%; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; background: #263b35; color: white; border-radius: 9px; padding: 10px 15px; font-size: 14px; box-shadow: var(--shadow); transition: .2s; }
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
     .mobile-class-select { display: none; }
     @media (max-width: 760px) {
@@ -254,109 +264,111 @@
       .today-label { display: block; width: 100%; text-align: left; font-size: 12px; }
       .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
       .page-heading { align-items: stretch; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-      .eyebrow { font-size: 11px; }
-      .date-control { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; font-size: 14px; }
+      .eyebrow { font-size: 13px; }
+      .date-control { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; font-size: 16px; }
       .record-date-control { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; width: 100%; gap: 8px; }
-      .holiday-toggle { min-height: 42px; font-size: 13px; }
+      .holiday-toggle { min-height: 42px; font-size: 15px; }
       .holiday-toggle input { width: 18px; height: 18px; }
-      input[type="date"] { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+      input[type="date"] { width: 100%; min-width: 0; min-height: 44px; font-size: 18px; }
       .schedule-head { align-items: flex-start; flex-direction: column; }
       .schedule-head-actions { width: 100%; justify-content: space-between; }
       .schedule-day-switcher { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 0 0 10px; }
       .schedule-table .mobile-day-hidden { display: none; }
       .schedule-table { table-layout: auto; }
-      .schedule-day-btn { min-height: 42px; padding: 7px 3px; font-size: 14px; }
-      .schedule-head h3 { font-size: 17px; }
-      .schedule-head p { font-size: 13px; }
-      .schedule-table th { padding: 9px 5px; font-size: 14px; }
-      .schedule-table th small { font-size: 11px; }
+      .schedule-day-btn { min-height: 42px; padding: 7px 3px; font-size: 16px; }
+      .schedule-head h3 { font-size: 19px; }
+      .schedule-head p { font-size: 15px; }
+      .schedule-table th { padding: 9px 5px; font-size: 16px; }
+      .schedule-table th small { font-size: 13px; }
       .schedule-table th:first-child small.period-time-stack { font-size: 10px; }
       .period-time-stack span:nth-child(2) { font-size: 10px; }
-      .schedule-table td { padding: 5px; font-size: 12px; }
-      .schedule-table .lunch-row th { font-size: 11px; }
+      .schedule-table td { padding: 5px; font-size: 14px; }
+      .schedule-table .lunch-row th { font-size: 13px; }
       .schedule-slot { min-height: 116px; gap: 6px; padding: 7px; }
-      .schedule-slot strong, .schedule-open { font-size: 13px; }
-      .schedule-reschedule, .schedule-clear { min-height: 32px; padding: 4px 5px; font-size: 11px; }
-      .schedule-source-select { padding: 5px; font-size: 12px; }
-      .schedule-progress-input { min-height: 42px; padding: 8px; font-size: 14px; }
-      .rescheduled-label, .schedule-restore { font-size: 11px; }
+      .schedule-slot strong, .schedule-open { font-size: 15px; }
+      .schedule-reschedule, .schedule-clear { min-height: 32px; padding: 4px 5px; font-size: 13px; }
+      .schedule-source-select { padding: 5px; font-size: 14px; }
+      .schedule-progress-input { min-height: 42px; padding: 8px; font-size: 16px; }
+      .rescheduled-label, .schedule-restore { font-size: 13px; }
       .agenda-entry { grid-template-columns: 1fr auto; gap: 6px 10px; }
-      .agenda-entry-date { grid-column: 1 / -1; font-size: 13px; }
-      .agenda-entry-title { font-size: 15px; }
-      .agenda-entry-note { font-size: 13px; }
-      .daily-agenda-note { font-size: 13px; }
+      .agenda-entry-date { grid-column: 1 / -1; font-size: 15px; }
+      .agenda-entry-title { font-size: 17px; }
+      .agenda-entry-note { font-size: 15px; }
+      .daily-agenda-note { font-size: 15px; }
       .main-card { padding: 18px 14px; }
       .section-head { align-items: stretch; flex-direction: column; gap: 10px; }
-      .section-head h3, .attendance-timetable-head h3 { font-size: 17px; }
-      .section-head p { font-size: 14px; }
-      .section-head > .btn { min-height: 44px; font-size: 14px; }
+      .section-head h3, .attendance-timetable-head h3 { font-size: 19px; }
+      .section-head p { font-size: 16px; }
+      .section-head > .btn { min-height: 44px; font-size: 16px; }
       .field-grid { grid-template-columns: 1fr; gap: 13px; }
       .field.full { grid-column: auto; }
-      .field label, .field-label { font-size: 14px; }
-      .field small { font-size: 12px; }
-      input, textarea, select { min-height: 44px; font-size: 16px; }
+      .field label, .field-label { font-size: 16px; }
+      .field small { font-size: 14px; }
+      input, textarea, select { min-height: 44px; font-size: 18px; }
       textarea { min-height: 110px; }
       .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: 100%; overflow: visible; padding: 6px; }
-      .tab { min-width: 0; min-height: 44px; padding: 8px 4px; font-size: 14px; line-height: 1.3; white-space: normal; }
-      .btn { min-height: 42px; padding: 9px 12px; font-size: 14px; }
-      .btn.small { min-height: 40px; padding: 8px 10px; font-size: 13px; }
-      .sync-panel summary { min-height: 42px; padding: 10px; font-size: 13px; }
+      .tab { min-width: 0; min-height: 44px; padding: 8px 4px; font-size: 16px; line-height: 1.3; white-space: normal; }
+      .btn { min-height: 42px; padding: 9px 12px; font-size: 16px; }
+      .btn.small { min-height: 40px; padding: 8px 10px; font-size: 15px; }
+      .sync-panel summary { min-height: 42px; padding: 10px; font-size: 15px; }
       .sync-panel-content { left: auto; right: 0; width: min(440px, calc(100vw - 24px)); max-height: 70vh; overflow-y: auto; padding: 15px; }
-      .sync-panel-content p, .sync-panel-content label, .sync-panel-content a { font-size: 13px; }
-      .sync-panel-content input { min-height: 44px; font-size: 16px; }
-      #installApp { min-height: 42px; font-size: 14px; }
+      .sync-panel-content p, .sync-panel-content label, .sync-panel-content a { font-size: 15px; }
+      .sync-panel-content input { min-height: 44px; font-size: 18px; }
+      .journal-status { grid-template-columns: minmax(0, 1fr); }
+      #installApp { min-height: 42px; font-size: 16px; }
       .lesson-link { margin-left: 0; }
       .lesson-banner { flex-wrap: wrap; }
-      .lesson-banner strong { font-size: 14px; }
-      .lesson-banner p { font-size: 13px; }
+      .lesson-banner strong { font-size: 16px; }
+      .lesson-banner p { font-size: 15px; }
       .absent-input-row { flex-direction: column; }
       .progress-selectors { grid-template-columns: 1fr; gap: 12px; }
       .attendance-slot { min-height: 86px; gap: 6px; padding: 8px; }
-      .attendance-slot strong, .attendance-slot small { font-size: 14px; }
+      .attendance-slot strong, .attendance-slot small { font-size: 16px; }
       .attendance-timetable-head { align-items: flex-start; flex-direction: column; gap: 8px; }
-      .attendance-week-nav .btn { min-width: 42px; min-height: 42px; font-size: 14px; }
-      .attendance-legend { gap: 10px; font-size: 13px; }
-      .attendance-hint { font-size: 12px; }
+      .attendance-week-nav .btn { min-width: 42px; min-height: 42px; font-size: 16px; }
+      .attendance-legend { gap: 10px; font-size: 15px; }
+      .attendance-hint { font-size: 14px; }
       .absent-entry { gap: 9px; padding: 14px; }
-      .absent-entry label { font-size: 14px; }
-      .absent-entry small { font-size: 12px; }
+      .absent-entry label { font-size: 16px; }
+      .absent-entry small { font-size: 14px; }
       .seat-grid { width: 100%; gap: 6px; }
-      .seat-chip { height: 40px; font-size: 14px; }
-      .student-situation-input { min-height: 84px; padding: 9px; font-size: 14px; }
-      .situation-cell > strong { font-size: 14px; }
+      .seat-chip { height: 40px; font-size: 16px; }
+      .student-situation-input { min-height: 84px; padding: 9px; font-size: 16px; }
+      .situation-cell > strong { font-size: 16px; }
       .student-manage { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
       .student-manage-card { gap: 4px; padding: 5px; }
-      .student-edit strong { font-size: 13px; }
-      .student-edit small { font-size: 11px; }
+      .student-edit strong { font-size: 15px; }
+      .student-edit small { font-size: 13px; }
       .student-manage-card .icon-btn { width: 30px; height: 32px; flex: 0 0 30px; }
-      .weekly-progress-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-      .weekly-progress-details { gap: 8px; }
+      .weekly-progress-row { grid-template-columns: minmax(70px, 90px) minmax(0, 1fr); gap: 8px; }
+      .weekly-progress-class { overflow-wrap: anywhere; }
+      .weekly-progress-details { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .weekly-progress-meta { grid-template-columns: 1fr auto; align-items: baseline; }
       .weekly-progress-meta small { grid-column: 1 / -1; }
-      .class-number-btn { min-height: 42px; height: auto; font-size: 14px; }
-      .summary-chip { padding: 8px 11px; font-size: 13px; }
-      .schedule-help { font-size: 14px; }
-      .save-state { font-size: 13px; }
-      .empty { font-size: 14px; }
-      .notice { padding: 14px; font-size: 13px; }
-      .management-block h4 { font-size: 15px; }
-      .lesson-card h4 { font-size: 14px; }
-      .lesson-card p { font-size: 13px; }
-      .lesson-date { font-size: 12px; }
+      .class-number-btn { min-height: 42px; height: auto; font-size: 16px; }
+      .summary-chip { padding: 8px 11px; font-size: 15px; }
+      .schedule-help { font-size: 16px; }
+      .save-state { font-size: 15px; }
+      .empty { font-size: 16px; }
+      .notice { padding: 14px; font-size: 15px; }
+      .management-block h4 { font-size: 17px; }
+      .lesson-card h4 { font-size: 16px; }
+      .lesson-card p { font-size: 15px; }
+      .lesson-date { font-size: 14px; }
       .timetable-editor { min-width: 660px; }
-      .timetable-editor th, .timetable-editor td { padding: 8px; font-size: 14px; }
-      .timetable-editor select { min-height: 42px; font-size: 14px; }
+      .timetable-editor th, .timetable-editor td { padding: 8px; font-size: 16px; }
+      .timetable-editor select { min-height: 42px; font-size: 16px; }
       .modal { padding: 18px; }
-      .modal-head h3 { font-size: 20px; }
-      .modal-head p { font-size: 14px; }
-      .toast { max-width: calc(100vw - 24px); padding: 12px 15px; font-size: 14px; }
+      .modal-head h3 { font-size: 22px; }
+      .modal-head p { font-size: 16px; }
+      .toast { max-width: calc(100vw - 24px); padding: 12px 15px; font-size: 16px; }
     }
     @media (max-width: 480px) {
       .seat-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     }
     @media (max-width: 400px) {
       .brand-mark { width: 39px; height: 39px; }
-      h1 { font-size: 19px; }
+      h1 { font-size: 21px; }
       .form-actions { align-items: flex-start; flex-direction: column; }
       .form-actions .btn { width: 100%; }
       .seat-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
@@ -368,7 +380,7 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">✎</div>
+        <img class="brand-mark" src="./icon-192.png" alt="">
         <div><div class="title-row"><h1 id="appTitle">教學進度手帳</h1><button type="button" class="title-edit-button" data-action="edit-title" aria-label="修改手帳名稱" title="修改手帳名稱">✎</button></div><p>把每一堂課，好好記下來</p></div>
       </div>
       <div class="today-label" id="todayLabel"></div>
@@ -390,6 +402,7 @@
           <button type="button" class="btn small" id="driveConnect" hidden>連結 Google Drive</button>
           <button type="button" class="btn small" id="driveDisconnect" hidden>中斷 Google Drive</button>
           <p class="sync-message" id="syncMessage" aria-live="polite">資料目前仍儲存在本裝置。</p>
+          <div class="journal-status" id="journalStatus" aria-live="polite"></div>
           <p class="sync-warning">需先在 Google Cloud 啟用 Google Drive API，建立 OAuth Web Client，並將 `https://lemon2388.github.io` 設為已授權的 JavaScript 來源。若應用程式仍在測試模式，請將自己的 Google 帳號加入測試使用者。只需要 Client ID，不要使用或貼上 Client Secret。</p>
           <p><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">啟用 Google Drive API</a> · <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">建立 OAuth Client</a></p>
           <p>Google 授權通常約一小時到期；重新開啟頁面或授權到期後，按「連結 Google Drive」即可重新連線。</p>
@@ -430,10 +443,23 @@
     (() => {
       "use strict";
       const STORAGE_KEY = "teaching-progress-journal-v1";
+      const ACTIVITY_KEY = `${STORAGE_KEY}-activity`;
       const SYNC_CONFIG_KEY = `${STORAGE_KEY}-google-drive-config`;
       const SYNC_BACKUP_KEY = `${STORAGE_KEY}-before-cloud-sync`;
       const SYNC_BASELINE_KEY = `${STORAGE_KEY}-google-drive-baseline`;
       const DEFAULT_GOOGLE_CLIENT_ID = "1063865922691-m3v2p799s4vu22knhs6t9eloitqoinae.apps.googleusercontent.com";
+      let activityMetadata = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "null");
+          return {
+            lastUpdatedAt: typeof saved?.lastUpdatedAt === "string" ? saved.lastUpdatedAt : "",
+            lastSyncedAt: typeof saved?.lastSyncedAt === "string" ? saved.lastSyncedAt : "",
+            source: typeof saved?.source === "string" ? saved.source : "本機瀏覽器"
+          };
+        } catch {
+          return { lastUpdatedAt: "", lastSyncedAt: "", source: "本機瀏覽器" };
+        }
+      })();
       let syncConfig = (() => {
         try {
           const saved = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || "null");
@@ -506,10 +532,16 @@
         const seatNumber = match ? Number(match[1]) : null;
         return Number.isSafeInteger(seatNumber) && seatNumber > 0 ? seatNumber : null;
       };
+      const studentDisplayName = (student) => {
+        const seatNumber = studentSeatNumber(student);
+        return seatNumber !== null && [String(seatNumber), `${seatNumber}號`].includes(student.name)
+          ? String(seatNumber)
+          : student.name || (seatNumber === null ? "" : String(seatNumber));
+      };
       const makeClass = (name) => ({
         id: uid(),
         name,
-        students: SEAT_NUMBERS.map((number) => ({ id: uid(), name: `${number}號`, seatNumber: number }))
+        students: SEAT_NUMBERS.map((number) => ({ id: uid(), name: String(number), seatNumber: number }))
       });
       const blankData = () => ({
         appTitle: "教學進度手帳",
@@ -534,6 +566,7 @@
       let selectedPrepLessonId = "";
       let activeTab = "schedule";
       let toastTimer;
+      let absenceTimer;
 
       function loadData() {
         try {
@@ -622,9 +655,15 @@
           return blankData();
         }
       }
-      function persist() {
+      function persist({ touchActivity = true } = {}) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          if (touchActivity && !applyingCloudData) {
+            activityMetadata.lastUpdatedAt = new Date().toISOString();
+            activityMetadata.source = "本機瀏覽器";
+            localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityMetadata));
+            renderJournalStatus();
+          }
           if (cloudSyncReady && driveAccessToken && !applyingCloudData) scheduleCloudPush();
           return true;
         } catch (error) {
@@ -638,6 +677,34 @@
         if (!element) return;
         element.textContent = message;
         element.classList.toggle("sync-warning", isError);
+      }
+      function getDeviceDescription() {
+        const platform = window.navigator.userAgentData?.platform || window.navigator.platform || "未知平台";
+        const browser = /Edg\//.test(navigator.userAgent) ? "Edge"
+          : /Firefox\//.test(navigator.userAgent) ? "Firefox"
+            : /Chrome\//.test(navigator.userAgent) ? "Chrome"
+              : /Safari\//.test(navigator.userAgent) ? "Safari" : "瀏覽器";
+        const platformName = /Mac/i.test(platform) ? "macOS"
+          : /Win/i.test(platform) ? "Windows"
+            : /Android/i.test(platform) ? "Android"
+              : /iPhone|iPad|iPod/i.test(platform) ? "iOS" : platform;
+        return `${browser} · ${platformName}`;
+      }
+      function formatActivityTime(value) {
+        if (!value) return "尚無紀錄";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "尚無紀錄" : date.toLocaleString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      }
+      function renderJournalStatus() {
+        const root = document.getElementById("journalStatus");
+        if (!root) return;
+        root.innerHTML = `<p><strong>最後更新：</strong>${escapeHtml(formatActivityTime(activityMetadata.lastUpdatedAt))}</p><p><strong>最後同步：</strong>${escapeHtml(formatActivityTime(activityMetadata.lastSyncedAt))}</p><p><strong>資料來源：</strong>${escapeHtml(activityMetadata.source)}</p><p><strong>設備：</strong>${escapeHtml(getDeviceDescription())}</p>`;
+      }
+      function recordDriveSync(source = "Google Drive") {
+        activityMetadata.lastSyncedAt = new Date().toISOString();
+        activityMetadata.source = source;
+        localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityMetadata));
+        renderJournalStatus();
       }
       function journalFingerprint() {
         const text = JSON.stringify(data);
@@ -657,6 +724,7 @@
         connectButton.disabled = configured && !googleIdentityReady;
         document.getElementById("driveDisconnect").hidden = !driveAccessToken;
         if (message) setSyncMessage(message, isError);
+        renderJournalStatus();
       }
       function loadGoogleIdentity() {
         if (window.google?.accounts?.oauth2) {
@@ -788,6 +856,7 @@
           lastDriveModifiedTime = modifiedTime || "";
           localStorage.setItem(SYNC_BASELINE_KEY, journalFingerprint());
           cloudDirty = false;
+          recordDriveSync();
         } finally {
           applyingCloudData = false;
         }
@@ -823,6 +892,7 @@
         }
         cloudDirty = false;
         localStorage.setItem(SYNC_BASELINE_KEY, journalFingerprint());
+        recordDriveSync();
         setSyncMessage(`已同步至 Google Drive · ${new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })}`);
       }
       async function pollCloudChanges() {
@@ -882,6 +952,7 @@
           }
           cloudSyncReady = true;
           cloudPollTimer = setInterval(pollCloudChanges, 20000);
+          recordDriveSync();
         } catch (error) {
           console.error("Google Drive 連線失敗：", error);
           driveAccessToken = "";
@@ -935,6 +1006,9 @@
         selectedScheduleDay = 0;
         if (selectedClassId) setDailyClassDefault(selectedClassId);
         persist();
+        activityMetadata.source = "備份檔案";
+        localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityMetadata));
+        renderJournalStatus();
         render();
         setSyncMessage(driveAccessToken ? "已匯入；正在同步到 Google Drive。" : "已匯入至此設備。連結 Google Drive 後即可同步。");
       }
@@ -1099,6 +1173,9 @@
       }
       function attendanceSlotSummary(classId, date, period) {
         if (!hasAttendanceForPeriod(classId, date, period)) return "尚未登記出缺席";
+        const classroom = data.classes.find((item) => item.id === classId);
+        const record = getRecord(classId, date, period);
+        if (classroom?.students.length && classroom.students.every((student) => record.attendance[student.id] === "present")) return "全到";
         const absentSeats = absentSeatNumbers(classId, date, period);
         return `請假：${absentSeats.length ? absentSeats.join("、") : "無"}`;
       }
@@ -1330,7 +1407,8 @@
             const status = record.attendance[student.id];
             const label = ATTENDANCE.find(([key]) => key === status)?.[1] || "出席";
             const seat = studentSeatNumber(student);
-            return `<button type="button" class="seat-chip status-${status}" data-action="cycle-attendance" data-student-row="${escapeHtml(student.id)}" title="${escapeHtml(student.name)}｜${label}" aria-label="${escapeHtml(student.name)}，${label}">${escapeHtml(seat ?? student.name)}</button>`;
+            const displayName = studentDisplayName(student);
+            return `<button type="button" class="seat-chip status-${status}" data-action="cycle-attendance" data-student-row="${escapeHtml(student.id)}" title="${escapeHtml(displayName)}｜${label}" aria-label="${escapeHtml(displayName)}，${label}">${escapeHtml(seat ?? displayName)}</button>`;
           }).join("")}</div>` : '<div class="empty">這個班級還沒有學生，請到「班級與學生」新增名單。</div>';
         const absentSeats = absentSeatNumbers(classroom.id, selectedDate, selectedPeriod, record.attendance).join("、");
         root.innerHTML = `
@@ -1345,13 +1423,12 @@
             </div>
             <div class="absent-entry">
               <label for="absentSeats">本節請假座號</label>
-              <div class="absent-input-row"><input id="absentSeats" type="text" value="${escapeHtml(absentSeats)}" placeholder="例如：3、8、21"><button type="button" class="btn" data-action="apply-absences">更新出席紀錄</button></div>
+              <div class="absent-input-row"><input id="absentSeats" type="text" value="${escapeHtml(absentSeats)}" placeholder="例如：3、8、21"><button type="button" class="btn" data-action="apply-absences">更新出席紀錄</button><button type="button" class="btn mark-all-present" data-action="mark-all-present">全到</button></div>
               <small>輸入座號，以逗號、頓號或空格分隔；停下輸入後會自動更新。首次登記會作為同日各節預設，之後可在個別節次調整請假名單。</small>
             </div>
             ${attendanceHtml}
           </div>`;
         const absentInput = document.getElementById("absentSeats");
-        let absenceTimer;
         absentInput.addEventListener("input", () => {
           clearTimeout(absenceTimer);
           absenceTimer = setTimeout(applyAbsentSeats, 500);
@@ -1389,10 +1466,11 @@
         const weekDates = getWeekDates(scheduleWeekDate);
         const start = weekDates[0].slice(5).replace("-", "/");
         const end = weekDates[4].slice(5).replace("-", "/");
-        let hasScheduledLessons = false;
         const summaries = data.classes.map((classroom) => {
-          const sessions = [];
+          const days = [];
+          let hasScheduledLessons = false;
           weekDates.forEach((date, dayIndex) => {
+            const sessions = [];
             for (let period = 1; period <= PERIOD_RANGES.length; period++) {
               const slot = getScheduleSlot(date, period);
               if (slot?.classId !== classroom.id) continue;
@@ -1402,22 +1480,20 @@
               const hasSpecialSituation = Boolean(data.studentNotes[studentSituationKey(classroom.id, date, period)]?.trim());
               if (!actual?.trim() && !attendanceRecorded && !hasSpecialSituation) continue;
               sessions.push({
-                date,
-                day: WEEKDAYS[dayIndex],
                 period,
-                moved: slot.moved,
                 actual,
                 absentSeats: attendanceRecorded ? absentSeatNumbers(classroom.id, date, period) : null,
-                hasSpecialSituation
+                specialSituation: data.studentNotes[studentSituationKey(classroom.id, date, period)]?.trim() || ""
               });
             }
+            if (sessions.length) days.push({ date, day: WEEKDAYS[dayIndex], sessions });
           });
-          return { classroom, sessions };
-        }).filter(({ sessions }) => sessions.length);
+          return { classroom, days, hasScheduledLessons };
+        });
         root.innerHTML = `
           <div class="main-card">
             <div class="section-head">
-              <div><h3>每週每班實際進度</h3><p>依課表彙整本週各班已記錄的實際教學內容。</p></div>
+              <div><h3>每週每班教學紀錄</h3><p>同一天同一班的各節內容合併顯示；星號表示該日有特殊狀況。</p></div>
               <div class="week-nav" aria-label="切換進度週次">
                 <button type="button" class="btn" data-action="weekly-progress-week" data-offset="-7" aria-label="上一週">‹ 上週</button>
                 <button type="button" class="btn" data-action="weekly-progress-week" data-offset="0">本週</button>
@@ -1425,19 +1501,39 @@
               </div>
             </div>
             <p class="lesson-date">${start} – ${end}</p>
-            ${summaries.length ? `<div class="weekly-progress-list">${summaries.map(({ classroom, sessions }) => `
-              <section class="weekly-progress-card" aria-label="${escapeHtml(classroom.name)}本週進度">
-                <h3>${escapeHtml(classroom.name)}</h3>
-                <div class="weekly-progress-rows">${sessions.map((session) => `
-                  <article class="weekly-progress-row">
-                    <div class="weekly-progress-meta"><strong>${session.day} 第 ${session.period} 節${session.moved ? " · 調課" : ""}</strong><small>${session.hasSpecialSituation ? "★ " : ""}${session.date.slice(5).replace("-", "/")}</small></div>
-                    <div class="weekly-progress-details">
-                      <p><strong>實際教到</strong>${session.actual.trim() ? escapeHtml(session.actual) : "尚未記錄"}</p>
-                      <p><strong>請假名單</strong>${session.absentSeats === null ? "未登記" : session.absentSeats.length ? `${session.absentSeats.join("、")} 號` : "無"}</p>
+            ${data.classes.length ? `<nav class="weekly-progress-class-nav" aria-label="快速跳至班級">${summaries.map(({ classroom }) => `<button type="button" class="btn small" data-action="weekly-progress-class" data-class-id="${escapeHtml(classroom.id)}">${escapeHtml(classroom.name)}</button>`).join("")}</nav>
+            <div class="weekly-progress-list">${summaries.map(({ classroom, days, hasScheduledLessons }) => {
+              if (!days.length) {
+                return `<article class="weekly-progress-row" id="weekly-progress-${escapeHtml(classroom.id)}">
+                  <div class="weekly-progress-meta"><strong class="weekly-progress-class">${escapeHtml(classroom.name)}</strong></div>
+                  <div class="weekly-progress-content"><div class="weekly-progress-empty">${hasScheduledLessons ? "本週尚未記錄教學內容、出缺席或特殊狀況。" : "本週沒有安排課程。"}</div></div>
+                </article>`;
+              }
+              return days.map((day, dayIndex) => {
+                const specialSessions = day.sessions.filter((session) => session.specialSituation);
+                const actualSessions = day.sessions.filter((session) => session.actual.trim());
+                const attendedSessions = day.sessions.filter((session) => session.absentSeats !== null);
+                const periodLabel = day.sessions.map((session) => `第 ${session.period} 節`).join("、");
+                return `<article class="weekly-progress-row" ${dayIndex === 0 ? `id="weekly-progress-${escapeHtml(classroom.id)}"` : ""}>
+                  <div class="weekly-progress-meta">
+                    <strong class="weekly-progress-class">${escapeHtml(classroom.name)}</strong>
+                    <small>${specialSessions.length ? "★ " : ""}${day.date.slice(5).replace("-", "/")}</small>
+                    <small>${day.day}</small>
+                    <small>${periodLabel}</small>
+                  </div>
+                  <div class="weekly-progress-content">
+                    <div class="weekly-progress-record-head">
+                      <button type="button" class="btn small" data-action="open-weekly-progress-slot" data-class-id="${escapeHtml(classroom.id)}" data-date="${day.date}" data-period="${day.sessions[0].period}">編輯</button>
                     </div>
-                    <button type="button" class="btn small" data-action="open-weekly-progress-slot" data-class-id="${escapeHtml(classroom.id)}" data-date="${session.date}" data-period="${session.period}">編輯</button>
-                  </article>`).join("")}</div>
-              </section>`).join("")}</div>` : `<div class="empty">${hasScheduledLessons ? "本週尚未記錄實際教學進度。" : "本週課表尚未安排班級課程。"}</div>`}
+                    <div class="weekly-progress-details">
+                      <div><strong>實際教到</strong>${actualSessions.length ? actualSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${escapeHtml(session.actual)}</div>`).join("") : "尚未記錄"}</div>
+                      <div><strong>請假名單</strong>${attendedSessions.length ? attendedSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${session.absentSeats.length ? `${session.absentSeats.join("、")} 號` : "無"}</div>`).join("") : "未登記"}</div>
+                      <div><strong>特殊狀況</strong>${specialSessions.length ? specialSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${escapeHtml(session.specialSituation)}</div>`).join("") : "無"}</div>
+                    </div>
+                  </div>
+                </article>`;
+              }).join("");
+            }).join("")}</div>` : '<div class="empty">請先新增班級，再查看每週教學紀錄。</div>'}
           </div>`;
       }
       function renderPrep() {
@@ -1500,7 +1596,8 @@
             <div class="management-block"><div class="section-head"><div><h3>學生名單</h3><p>預設座號為 1–16 號及 21–33 號；座號不設範圍，可新增任意正整數座號。目前 ${classroom.students.length} 位。修改名單不會刪除其他學生的紀錄。</p></div><button class="btn primary small" type="button" data-action="add-student">＋ 新增學生</button></div>
               <div class="student-manage">${classroom.students.length ? classroom.students.map((student) => {
                 const seat = studentSeatNumber(student);
-                return `<div class="student-manage-card"><button class="student-edit" type="button" data-action="edit-student" data-student="${escapeHtml(student.id)}" aria-label="編輯${escapeHtml(student.name)}">${seat === null ? `<strong>${escapeHtml(student.name)}</strong>` : `<strong>${seat}號</strong>${student.name !== `${seat}號` ? `<small>${escapeHtml(student.name)}</small>` : ""}`}</button><button class="icon-btn" type="button" data-action="delete-student" data-student="${escapeHtml(student.id)}" aria-label="刪除${escapeHtml(student.name)}" title="刪除學生">✕</button></div>`;
+                const displayName = studentDisplayName(student);
+                return `<div class="student-manage-card"><button class="student-edit" type="button" data-action="edit-student" data-student="${escapeHtml(student.id)}" aria-label="編輯${escapeHtml(displayName)}">${seat === null ? `<strong>${escapeHtml(displayName)}</strong>` : `<strong>${seat}</strong>${displayName !== String(seat) ? `<small>${escapeHtml(displayName)}</small>` : ""}`}</button><button class="icon-btn" type="button" data-action="delete-student" data-student="${escapeHtml(student.id)}" aria-label="刪除${escapeHtml(displayName)}" title="刪除學生">✕</button></div>`;
               }).join("") : '<div class="empty">尚無學生，使用右上方「新增學生」建立名單。</div>'}</div>
             </div>
             <div class="notice">資料只保存在這個瀏覽器／裝置的 localStorage，不會自動同步到其他裝置。清除瀏覽器資料前，請先自行備份。</div>
@@ -1577,7 +1674,7 @@
       function addStudent() {
         const classroom = getClass();
         if (!classroom) return;
-        openModal("新增學生", `新增至「${escapeHtml(classroom.name)}」；座號可使用任意正整數`, '<div class="field"><label for="newStudentName">學生姓名或座號</label><input id="newStudentName" placeholder="例如：42號，或輸入學生姓名" maxlength="40"></div>', "新增學生", () => {
+        openModal("新增學生", `新增至「${escapeHtml(classroom.name)}」；座號可使用任意正整數`, '<div class="field"><label for="newStudentName">學生姓名或座號</label><input id="newStudentName" placeholder="例如：42，或輸入學生姓名" maxlength="40"></div>', "新增學生", () => {
           const name = document.getElementById("newStudentName").value.trim();
           if (!name) { showToast("請輸入學生姓名"); return; }
           const seatMatch = /^(\d+)號?$/.exec(name);
@@ -1587,10 +1684,10 @@
             return;
           }
           if (seatNumber !== null && classroom.students.some((student) => studentSeatNumber(student) === seatNumber)) {
-            showToast(`已有 ${seatNumber} 號學生`);
+            showToast(`座號 ${seatNumber} 已存在`);
             return;
           }
-          classroom.students.push({ id: uid(), name: seatNumber === null ? name : `${seatNumber}號`, seatNumber });
+          classroom.students.push({ id: uid(), name: seatNumber === null ? name : String(seatNumber), seatNumber });
           persist(); closeModal(); render(); showToast("學生已新增");
         });
       }
@@ -1598,7 +1695,7 @@
         const student = getClass()?.students.find((item) => item.id === studentId);
         if (!student) return;
         const seat = studentSeatNumber(student);
-        openModal(seat === null ? "編輯學生" : `編輯 ${seat} 號`, "修改顯示姓名；座號會保留在名單與出席紀錄中。", `<div class="field"><label for="editStudentName">學生姓名</label><input id="editStudentName" value="${escapeHtml(student.name)}" maxlength="40"></div>`, "儲存姓名", () => {
+        openModal(seat === null ? "編輯學生" : `編輯座號 ${seat}`, "修改顯示姓名；座號會保留在名單與出席紀錄中。", `<div class="field"><label for="editStudentName">學生姓名</label><input id="editStudentName" value="${escapeHtml(studentDisplayName(student))}" maxlength="40"></div>`, "儲存姓名", () => {
           const name = document.getElementById("editStudentName").value.trim();
           if (!name) { showToast("學生姓名不能空白"); return; }
           student.name = name;
@@ -1823,8 +1920,9 @@
           const status = record.attendance[student.id];
           const label = ATTENDANCE.find(([key]) => key === status)?.[1] || "出席";
           button.className = `seat-chip status-${status}`;
-          button.title = `${student.name}｜${label}`;
-          button.setAttribute("aria-label", `${student.name}，${label}`);
+          const displayName = studentDisplayName(student);
+          button.title = `${displayName}｜${label}`;
+          button.setAttribute("aria-label", `${displayName}，${label}`);
         });
         document.querySelectorAll(".attendance-slot").forEach((button) => {
           if (button.dataset.classId !== selectedClassId || button.dataset.date !== selectedDate) return;
@@ -1859,6 +1957,19 @@
         setAttendanceForPeriod(selectedClassId, selectedDate, selectedPeriod, record.attendance);
         updateAttendanceDisplay(classroom, record);
         showToast(absentSeats.size ? `已記錄 ${[...absentSeats].sort((a, b) => a - b).join("、")} 號缺席` : "已記錄全班出席");
+      }
+      function markAllPresent() {
+        const classroom = getClass();
+        if (!classroom?.students.length) return;
+        clearTimeout(absenceTimer);
+        absenceTimer = null;
+        const record = getRecord(selectedClassId, selectedDate, selectedPeriod);
+        classroom.students.forEach((student) => { record.attendance[student.id] = "present"; });
+        setAttendanceForPeriod(selectedClassId, selectedDate, selectedPeriod, record.attendance);
+        const absentInput = document.getElementById("absentSeats");
+        if (absentInput) absentInput.value = "";
+        updateAttendanceDisplay(classroom, record);
+        showToast("已登記全到");
       }
       function actionFrom(target) {
         const button = target.closest("[data-action]");
@@ -1913,7 +2024,29 @@
           record.attendance[button.dataset.studentRow] = cycle[(cycle.indexOf(current) + 1) % cycle.length];
           setAttendanceForPeriod(selectedClassId, selectedDate, selectedPeriod, record.attendance);
           render();
-        } else if (action === "apply-absences") applyAbsentSeats();
+        }         else if (action === "apply-absences") applyAbsentSeats();
+        else if (action === "mark-all-present") markAllPresent();
+        else if (action === "weekly-progress-class") {
+          const section = document.getElementById(`weekly-progress-${button.dataset.classId}`);
+          section?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "weekly-progress-week") {
+          const offset = Number(button.dataset.offset);
+          if (![-7, 0, 7].includes(offset)) return;
+          scheduleWeekDate = offset === 0 ? defaultWeekDate() : shiftDate(scheduleWeekDate, offset);
+          const weekday = dateWeekdayIndex(scheduleWeekDate);
+          if (weekday !== null) selectedScheduleDay = weekday;
+          render();
+        } else if (action === "open-weekly-progress-slot") {
+          const { classId, date } = button.dataset;
+          const period = Number(button.dataset.period);
+          if (!data.classes.some((classroom) => classroom.id === classId) || !date || !Number.isInteger(period) || period < 1 || period > PERIOD_RANGES.length) return;
+          selectedClassId = classId;
+          selectedDate = date;
+          selectedPeriod = period;
+          syncScheduleWeekToDate(date);
+          activeTab = "schedule";
+          render();
+        }
         else if (action === "save-record") {
           data.records[recordKey(selectedClassId, selectedDate)] = getRecord();
           persist(); showToast("本日紀錄已儲存");
@@ -1950,7 +2083,7 @@
           persist(); render(); showToast("班級已刪除");
         } else if (action === "delete-student") {
           const student = getClass()?.students.find((item) => item.id === button.dataset.student);
-          if (!student || !confirm(`確定從名單移除「${student.name}」嗎？既有每日紀錄會保留。`)) return;
+          if (!student || !confirm(`確定從名單移除「${studentDisplayName(student)}」嗎？既有每日紀錄會保留。`)) return;
           getClass().students = getClass().students.filter((item) => item.id !== student.id);
           persist(); render(); showToast("學生已從名單移除");
         } else if (action === "close-modal") closeModal();
@@ -2120,7 +2253,7 @@
       data = loadData();
       selectedClassId = data.classes[0]?.id || null;
       if (selectedClassId) setDailyClassDefault(selectedClassId);
-      persist();
+      persist({ touchActivity: false });
       render();
       initializeDriveControls();
       window.addEventListener("focus", pollCloudChanges);
