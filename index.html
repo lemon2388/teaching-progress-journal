@@ -287,6 +287,11 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
     .toast { position: fixed; z-index: 30; bottom: 22px; left: 50%; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; background: #263b35; color: white; border-radius: 9px; padding: 10px 15px; font-size: 13px; box-shadow: var(--shadow); transition: .2s; }
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .back-to-top { position: fixed; z-index: 15; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 10px 15px; border: 1px solid #d5e4d8; border-radius: 999px; background: #fff; color: var(--green-dark); font-size: 14px; font-weight: 700; box-shadow: 0 5px 18px rgba(38, 59, 53, .16); }
+    .back-to-top:hover { border-color: #9cbea7; background: var(--green-soft); }
+    .back-to-top:focus-visible { outline: 3px solid #8bb79a; outline-offset: 3px; }
+    .back-to-top[hidden] { display: none; }
+    .back-to-top-icon { font-size: 20px; line-height: 1; }
     .mobile-class-select { display: none; }
     @media (max-width: 760px) {
       .app { padding: 16px 12px 32px; }
@@ -410,6 +415,7 @@
       .modal-head h3 { font-size: 21px; }
       .modal-head p { font-size: 15px; }
       .toast { max-width: calc(100vw - 24px); padding: 12px 15px; font-size: 15px; }
+      .back-to-top { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); min-height: 48px; padding: 10px 14px; font-size: 15px; }
     }
     @media (max-width: 480px) {
       .seat-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
@@ -485,6 +491,9 @@
     <div class="modal" id="modalContent"></div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button type="button" class="back-to-top" id="backToTop" aria-label="回到頁面頂端" title="回到頂端" hidden>
+    <span class="back-to-top-icon" aria-hidden="true">↑</span><span>回到頂端</span>
+  </button>
   <script>
     (() => {
       "use strict";
@@ -2417,6 +2426,17 @@
       initializeDriveControls();
       window.addEventListener("focus", pollCloudChanges);
       window.setInterval(updateCurrentTime, 30_000);
+      const backToTopButton = document.getElementById("backToTop");
+      const updateBackToTopVisibility = () => {
+        backToTopButton.hidden = window.scrollY < 320;
+      };
+      window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+      backToTopButton.addEventListener("click", () => {
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
+      });
 
       const installButton = document.getElementById("installApp");
       let installPrompt = null;
