@@ -256,14 +256,14 @@
     .lesson-actions { display: flex; gap: 3px; flex-shrink: 0; }
     .weekly-progress-class-nav { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 16px; }
     .weekly-progress-class-nav .btn { border-color: #d7c8bb; color: #5b3827; }
-    .weekly-progress-list { display: grid; gap: 14px; }
-    .weekly-progress-class-group { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); align-items: stretch; overflow: hidden; padding: 0 12px; border: 1px solid #e6ebe5; border-radius: 9px; background: #fafbf8; }
-    .weekly-progress-days { min-width: 0; }
+    .weekly-progress-list { display: grid; gap: 16px; }
+    .weekly-progress-class-group { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); align-items: stretch; overflow: hidden; border: 1px solid #d8c8b9; border-left: 4px solid #a47754; border-radius: 11px; background: #fff; box-shadow: 0 3px 12px rgba(91, 56, 39, .07); }
+    .weekly-progress-days { min-width: 0; padding: 0 14px; background: #fff; }
     .weekly-progress-row { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px 0; }
     .weekly-progress-row + .weekly-progress-row { border-top: 1px solid #e6ebe5; }
-    .weekly-progress-class { align-self: start; padding: 12px 12px 12px 0; color: #5b3827; font-size: 14px; }
-    .weekly-progress-content { position: relative; min-width: 0; }
-    .weekly-progress-record-head { position: absolute; top: 0; right: 0; z-index: 1; }
+    .weekly-progress-class { align-self: stretch; padding: 16px 12px; border-right: 1px solid #e2d5ca; background: #f5eee7; color: #5b3827; font-size: 14px; }
+    .weekly-progress-content { min-width: 0; }
+    .weekly-progress-record-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
     .weekly-progress-meta { display: grid; gap: 4px; color: #5b3827; }
     .weekly-progress-meta strong { color: #5b3827; font-size: 14px; }
     .weekly-progress-meta small { color: #70584a; font-size: 12px; }
@@ -392,12 +392,12 @@
       .student-edit small { font-size: 12px; }
       .student-manage-card .icon-btn { width: 30px; height: 32px; flex: 0 0 30px; }
       .weekly-progress-class-group { grid-template-columns: minmax(0, 1fr); }
-      .weekly-progress-class { padding: 10px 0; border-bottom: 1px solid #e6ebe5; overflow-wrap: anywhere; }
+      .weekly-progress-class { padding: 12px 14px; border-right: 0; border-bottom: 2px solid #dfcdbc; overflow-wrap: anywhere; }
+      .weekly-progress-days { padding: 0 12px; }
       .weekly-progress-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .weekly-progress-details { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .weekly-progress-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
       .weekly-progress-meta small { grid-column: auto; }
-      .weekly-progress-record-head { position: static; display: flex; justify-content: flex-end; margin-bottom: 6px; }
       .class-number-btn { min-height: 42px; height: auto; font-size: 15px; }
       .summary-chip { padding: 8px 11px; font-size: 14px; }
       .schedule-help { font-size: 15px; }
@@ -1656,13 +1656,21 @@
           root.innerHTML = '<div class="main-card empty"><div class="empty-icon">👩‍🏫</div><strong>先新增一個班級</strong><p>建立班級後，就可以管理學生名單。</p><button class="btn primary" data-action="add-class">＋ 新增班級</button></div>';
           return;
         }
+        const sortedStudents = [...classroom.students].sort((a, b) => {
+          const seatA = studentSeatNumber(a);
+          const seatB = studentSeatNumber(b);
+          if (seatA !== null && seatB !== null) return seatA - seatB;
+          if (seatA !== null) return -1;
+          if (seatB !== null) return 1;
+          return studentDisplayName(a).localeCompare(studentDisplayName(b), "zh-Hant", { numeric: true });
+        });
         root.innerHTML = `
           <div class="main-card">
             ${renderClassSwitcher()}
             <div class="section-head"><div><h3>班級與學生</h3><p>管理「${escapeHtml(classroom.name)}」的班級名稱與學生名單；班級按鈕以 1–${data.classes.length} 編號。</p></div><div class="manage-actions"><button class="btn small" type="button" data-action="add-class">＋ 新增班級</button><button class="btn danger small" type="button" data-action="delete-class">刪除此班級</button></div></div>
             <div class="class-settings"><div class="field"><label for="editClassName">班級名稱</label><input id="editClassName" value="${escapeHtml(classroom.name)}" placeholder="例如：三年一班"></div><button class="btn" type="button" data-action="rename-class">更新名稱</button></div>
             <div class="management-block"><div class="section-head"><div><h3>學生名單</h3><p>預設座號為 1–16 號及 21–33 號；座號不設範圍，可新增任意正整數座號。目前 ${classroom.students.length} 位。修改名單不會刪除其他學生的紀錄。</p></div><button class="btn primary small" type="button" data-action="add-student">＋ 新增學生</button></div>
-              <div class="student-manage">${classroom.students.length ? classroom.students.map((student) => {
+              <div class="student-manage">${sortedStudents.length ? sortedStudents.map((student) => {
                 const seat = studentSeatNumber(student);
                 const displayName = studentDisplayName(student);
                 return `<div class="student-manage-card"><button class="student-edit" type="button" data-action="edit-student" data-student="${escapeHtml(student.id)}" aria-label="編輯${escapeHtml(displayName)}">${seat === null ? `<strong>${escapeHtml(displayName)}</strong>` : `<strong>${seat}</strong>${displayName !== String(seat) ? `<small>${escapeHtml(displayName)}</small>` : ""}`}</button><button class="icon-btn" type="button" data-action="delete-student" data-student="${escapeHtml(student.id)}" aria-label="刪除${escapeHtml(displayName)}" title="刪除學生">✕</button></div>`;
