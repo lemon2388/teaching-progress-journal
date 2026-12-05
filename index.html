@@ -277,6 +277,11 @@
     .unit-video-groups { display: grid; gap: 14px; }
     .unit-video-group { padding: 16px; border: 1px solid #e3e9e2; border-radius: 11px; background: #fafbf8; }
     .unit-video-group h4 { margin: 0 0 10px; color: #5b3827; font-size: 16px; }
+    .unit-video-unit-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #e3e9e2; }
+    .unit-video-unit-tab { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 7px 12px; border: 1px solid #dfe6df; border-radius: 999px; background: #fff; color: #53645b; font-size: 13px; font-weight: 700; }
+    .unit-video-unit-tab[aria-selected="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+    .unit-video-unit-count { min-width: 20px; padding: 1px 5px; border-radius: 999px; background: #eef3ee; color: #53645b; font-size: 11px; text-align: center; }
+    .unit-video-unit-tab[aria-selected="true"] .unit-video-unit-count { background: #ffffff33; color: #fff; }
     .unit-video-list { display: grid; gap: 9px; }
     .unit-video-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid #e3e9e2; border-radius: 9px; background: #fff; }
     .unit-video-card.selected { border-color: #76a68a; box-shadow: inset 0 0 0 1px #76a68a; background: #f7fbf8; }
@@ -343,6 +348,7 @@
       .unit-video-preview { padding: 12px; }
       .unit-video-preview-frame { max-height: 180px; }
       .unit-video-group { padding: 12px; }
+      .unit-video-unit-tab { min-height: 42px; }
       .planning-week-toolbar { align-items: stretch; flex-direction: column; }
       .planning-week-label { text-align: center; }
       .planning-week-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -678,6 +684,7 @@
       let selectedPeriod = currentLessonPeriod();
       let selectedPrepLessonId = "";
       let selectedUnitVideoId = "";
+      let selectedUnitVideoUnit = "";
       let activeTab = "schedule";
       let toastTimer;
       let absenceTimer;
@@ -1783,7 +1790,10 @@
             if (!videosByUnit.has(video.unit)) videosByUnit.set(video.unit, []);
             videosByUnit.get(video.unit).push(video);
           });
-        const selectedVideo = data.unitVideos.find((video) => video.id === selectedUnitVideoId) || null;
+        const units = [...videosByUnit.keys()];
+        if (!units.includes(selectedUnitVideoUnit)) selectedUnitVideoUnit = units[0] || "";
+        const selectedUnitVideos = videosByUnit.get(selectedUnitVideoUnit) || [];
+        const selectedVideo = selectedUnitVideos.find((video) => video.id === selectedUnitVideoId) || null;
         const previewEmbedUrl = getUnitVideoEmbedUrl(selectedVideo?.url || "");
         root.innerHTML = `
           <div class="main-card">
@@ -1792,10 +1802,13 @@
               <button type="button" class="btn primary small" data-action="add-unit-video">＋ 新增影片</button>
             </div>
             ${videosByUnit.size ? `<div class="unit-video-layout">
-              <div class="unit-video-groups">${[...videosByUnit.entries()].map(([unit, videos]) => `
-                <section class="unit-video-group" aria-label="${escapeHtml(unit)}影片">
-                  <h4>${escapeHtml(unit)}</h4>
-                  <div class="unit-video-list">${videos.map((video) => {
+              <div class="unit-video-groups">
+                <div class="unit-video-unit-tabs" role="tablist" aria-label="選擇影片單元">${units.map((unit, index) => `
+                  <button type="button" class="unit-video-unit-tab" role="tab" id="unit-video-tab-${index}" aria-selected="${unit === selectedUnitVideoUnit}" aria-controls="unit-video-panel" data-action="select-unit-video-unit" data-unit="${escapeHtml(unit)}">${escapeHtml(unit)}<span class="unit-video-unit-count">${videosByUnit.get(unit).length}</span></button>`).join("")}
+                </div>
+                <section class="unit-video-group" id="unit-video-panel" role="tabpanel" aria-labelledby="unit-video-tab-${units.indexOf(selectedUnitVideoUnit)}" aria-label="${escapeHtml(selectedUnitVideoUnit)}影片">
+                  <h4>${escapeHtml(selectedUnitVideoUnit)}</h4>
+                  <div class="unit-video-list">${selectedUnitVideos.map((video) => {
                     let safeUrl = "";
                     try {
                       const parsedUrl = new URL(video.url);
@@ -1806,7 +1819,8 @@
                       <div class="unit-video-actions"><button type="button" class="btn small" data-action="preview-unit-video" data-video-id="${escapeHtml(video.id)}">預覽</button><button type="button" class="btn small" data-action="edit-unit-video" data-video-id="${escapeHtml(video.id)}">編輯</button><button type="button" class="btn danger small" data-action="delete-unit-video" data-video-id="${escapeHtml(video.id)}">刪除</button></div>
                     </article>`;
                   }).join("")}</div>
-                </section>`).join("")}</div>
+                </section>
+              </div>
               <aside class="unit-video-preview" aria-label="影片預覽">
                 ${selectedVideo ? `
                   <h4>${escapeHtml(selectedVideo.title)}</h4>
@@ -1892,6 +1906,7 @@
           if (!persist()) return;
           closeModal();
           selectedUnitVideoId = video.id;
+          selectedUnitVideoUnit = video.unit;
           renderUnitVideos();
           showToast(existing ? "影片連結已更新" : "影片連結已新增");
         });
@@ -2530,6 +2545,11 @@
         else if (action === "delete-saved-lesson") deleteSavedLesson(button.dataset.lessonId);
         else if (action === "preview-unit-video") {
           selectedUnitVideoId = button.dataset.videoId;
+          renderUnitVideos();
+        }
+        else if (action === "select-unit-video-unit") {
+          selectedUnitVideoUnit = button.dataset.unit;
+          selectedUnitVideoId = "";
           renderUnitVideos();
         }
         else if (action === "add-unit-video") editUnitVideo();
