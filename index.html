@@ -256,14 +256,18 @@
     .lesson-actions { display: flex; gap: 3px; flex-shrink: 0; }
     .weekly-progress-class-nav { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 16px; }
     .weekly-progress-class-nav .btn { border-color: #d7c8bb; color: #5b3827; }
-    .weekly-progress-list { display: grid; gap: 14px; }
-    .weekly-progress-class-group { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); align-items: stretch; overflow: hidden; padding: 0 12px; border: 1px solid #e6ebe5; border-radius: 9px; background: #fafbf8; }
-    .weekly-progress-days { min-width: 0; }
+    .weekly-progress-list { display: grid; gap: 16px; }
+    .weekly-progress-class-group { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); align-items: stretch; overflow: hidden; border: 1px solid #d8c8b9; border-left: 4px solid #a47754; border-radius: 11px; background: #fff; box-shadow: 0 3px 12px rgba(91, 56, 39, .07); }
+    .weekly-progress-days { min-width: 0; padding: 0 14px; background: #fff; }
     .weekly-progress-row { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px 0; }
     .weekly-progress-row + .weekly-progress-row { border-top: 1px solid #e6ebe5; }
-    .weekly-progress-class { align-self: start; padding: 12px 12px 12px 0; color: #5b3827; font-size: 14px; }
-    .weekly-progress-content { position: relative; min-width: 0; }
-    .weekly-progress-record-head { position: absolute; top: 0; right: 0; z-index: 1; }
+    .weekly-progress-class { align-self: stretch; padding: 16px 12px; border-right: 1px solid #e2d5ca; background: #f5eee7; color: #5b3827; font-size: 14px; }
+    .weekly-progress-content { min-width: 0; }
+    .weekly-progress-record-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .unit-video-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .unit-video-actions .btn { flex: 1; }
+    .unit-video-layout { grid-template-columns: minmax(0, 1fr); }
+    .unit-video-preview { position: static; width: 100%; }
     .weekly-progress-meta { display: grid; gap: 4px; color: #5b3827; }
     .weekly-progress-meta strong { color: #5b3827; font-size: 14px; }
     .weekly-progress-meta small { color: #70584a; font-size: 12px; }
@@ -274,6 +278,22 @@
     .weekly-progress-entry-label { color: #70584a; font-weight: 650; }
     .weekly-progress-row .btn { border-color: #d7c8bb; color: #5b3827; }
     .weekly-progress-empty { color: #70584a; font-size: 13px; }
+    .unit-video-groups { display: grid; gap: 14px; }
+    .unit-video-group { padding: 16px; border: 1px solid #e3e9e2; border-radius: 11px; background: #fafbf8; }
+    .unit-video-group h4 { margin: 0 0 10px; color: #5b3827; font-size: 16px; }
+    .unit-video-list { display: grid; gap: 9px; }
+    .unit-video-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid #e3e9e2; border-radius: 9px; background: #fff; }
+    .unit-video-card.selected { border-color: #76a68a; box-shadow: inset 0 0 0 1px #76a68a; background: #f7fbf8; }
+    .unit-video-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 42%); align-items: start; gap: 14px; }
+    .unit-video-preview { position: sticky; top: 18px; min-width: 0; padding: 14px; border: 1px solid #dfe6df; border-radius: 11px; background: #fafbf8; }
+    .unit-video-preview h4 { margin: 0 0 10px; color: #5b3827; font-size: 16px; overflow-wrap: anywhere; }
+    .unit-video-preview-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #eef1ec; }
+    .unit-video-preview-empty { min-height: 180px; display: grid; place-items: center; padding: 18px; border: 1px dashed #dfe6df; border-radius: 8px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.6; }
+    .unit-video-preview-fallback { min-height: 180px; display: grid; align-content: center; gap: 10px; padding: 18px; border: 1px solid #e7ded4; border-radius: 8px; background: #fffaf5; }
+    .unit-video-preview-fallback p { margin: 0; color: #70584a; line-height: 1.6; overflow-wrap: anywhere; }
+    .unit-video-title { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .unit-video-link { display: inline-block; margin-top: 5px; color: var(--green-dark); font-size: 13px; overflow-wrap: anywhere; }
+    .unit-video-actions { display: flex; flex-wrap: wrap; gap: 5px; }
     .mark-all-present { white-space: nowrap; }
     .notice { margin-top: 18px; padding: 11px 13px; background: #f8f8f3; color: #7d8981; border-radius: 9px; font-size: 11px; line-height: 1.6; }
     .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 20; padding: 18px; background: #1d2b2580; align-items: center; justify-content: center; }
@@ -392,12 +412,12 @@
       .student-edit small { font-size: 12px; }
       .student-manage-card .icon-btn { width: 30px; height: 32px; flex: 0 0 30px; }
       .weekly-progress-class-group { grid-template-columns: minmax(0, 1fr); }
-      .weekly-progress-class { padding: 10px 0; border-bottom: 1px solid #e6ebe5; overflow-wrap: anywhere; }
+      .weekly-progress-class { padding: 12px 14px; border-right: 0; border-bottom: 2px solid #dfcdbc; overflow-wrap: anywhere; }
+      .weekly-progress-days { padding: 0 12px; }
       .weekly-progress-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .weekly-progress-details { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .weekly-progress-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
       .weekly-progress-meta small { grid-column: auto; }
-      .weekly-progress-record-head { position: static; display: flex; justify-content: flex-end; margin-bottom: 6px; }
       .class-number-btn { min-height: 42px; height: auto; font-size: 15px; }
       .summary-chip { padding: 8px 11px; font-size: 14px; }
       .schedule-help { font-size: 15px; }
@@ -479,6 +499,7 @@
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="attendance" type="button">學生出缺席</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="situations" type="button">特殊狀況</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="prep" type="button">備課手帳</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="unitVideos" type="button">單元影片</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="manage" type="button">班級與學生</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="calendar" type="button">重大行事曆</button>
         </nav>
@@ -609,6 +630,7 @@
         lessonProgress: {},
         lessonPlans: {},
         studentNotes: {},
+        unitVideos: [],
         lessonAttendance: {},
         rescheduledLessons: []
       });
@@ -621,6 +643,7 @@
       let selectedScheduleDay = 0;
       let selectedPeriod = currentLessonPeriod();
       let selectedPrepLessonId = "";
+      let selectedUnitVideoId = "";
       let activeTab = "schedule";
       let toastTimer;
       let absenceTimer;
@@ -655,6 +678,15 @@
           parsed.lessonProgress ||= {};
           parsed.lessonPlans ||= {};
           parsed.studentNotes ||= {};
+          parsed.unitVideos = Array.isArray(parsed.unitVideos)
+            ? parsed.unitVideos.filter((item) => item && typeof item === "object" && !Array.isArray(item))
+              .map((item) => ({
+                id: typeof item.id === "string" && item.id ? item.id : uid(),
+                unit: typeof item.unit === "string" ? item.unit : "",
+                title: typeof item.title === "string" ? item.title : "",
+                url: typeof item.url === "string" ? item.url : ""
+              }))
+            : [];
           parsed.lessonAttendance ||= {};
           parsed.holidays ||= {};
           parsed.events ||= [];
@@ -1348,6 +1380,7 @@
         else if (activeTab === "attendance") renderDaily();
         else if (activeTab === "situations") renderStudentSituations();
         else if (activeTab === "prep") renderPrep();
+        else if (activeTab === "unitVideos") renderUnitVideos();
         else if (activeTab === "manage") renderManage();
         else renderCalendar();
       }
@@ -1649,6 +1682,132 @@
           });
         });
       }
+      function renderUnitVideos() {
+        const root = document.getElementById("mainView");
+        if (selectedUnitVideoId && !data.unitVideos.some((video) => video.id === selectedUnitVideoId)) selectedUnitVideoId = "";
+        const videosByUnit = new Map();
+        [...data.unitVideos]
+          .sort((a, b) => a.unit.localeCompare(b.unit, "zh-Hant", { numeric: true }) || a.title.localeCompare(b.title, "zh-Hant", { numeric: true }))
+          .forEach((video) => {
+            if (!videosByUnit.has(video.unit)) videosByUnit.set(video.unit, []);
+            videosByUnit.get(video.unit).push(video);
+          });
+        const selectedVideo = data.unitVideos.find((video) => video.id === selectedUnitVideoId) || null;
+        const previewEmbedUrl = getUnitVideoEmbedUrl(selectedVideo?.url || "");
+        root.innerHTML = `
+          <div class="main-card">
+            <div class="section-head">
+              <div><h3>單元影片連結</h3><p>依單元整理教學影片；資料會保存在本裝置，連結會另開新分頁。</p></div>
+              <button type="button" class="btn primary small" data-action="add-unit-video">＋ 新增影片</button>
+            </div>
+            ${videosByUnit.size ? `<div class="unit-video-layout">
+              <div class="unit-video-groups">${[...videosByUnit.entries()].map(([unit, videos]) => `
+                <section class="unit-video-group" aria-label="${escapeHtml(unit)}影片">
+                  <h4>${escapeHtml(unit)}</h4>
+                  <div class="unit-video-list">${videos.map((video) => {
+                    let safeUrl = "";
+                    try {
+                      const parsedUrl = new URL(video.url);
+                      if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") safeUrl = parsedUrl.href;
+                    } catch {}
+                    return `<article class="unit-video-card${video.id === selectedUnitVideoId ? " selected" : ""}">
+                      <div><p class="unit-video-title">${escapeHtml(video.title)}</p>${safeUrl ? `<a class="unit-video-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(video.url)}</a>` : '<span class="unit-video-link">網址無效，請編輯更新</span>'}</div>
+                      <div class="unit-video-actions"><button type="button" class="btn small" data-action="preview-unit-video" data-video-id="${escapeHtml(video.id)}">預覽</button><button type="button" class="btn small" data-action="edit-unit-video" data-video-id="${escapeHtml(video.id)}">編輯</button><button type="button" class="btn danger small" data-action="delete-unit-video" data-video-id="${escapeHtml(video.id)}">刪除</button></div>
+                    </article>`;
+                  }).join("")}</div>
+                </section>`).join("")}</div>
+              <aside class="unit-video-preview" aria-label="影片預覽">
+                ${selectedVideo ? `
+                  <h4>${escapeHtml(selectedVideo.title)}</h4>
+                  ${previewEmbedUrl
+                    ? `<iframe class="unit-video-preview-frame" src="${escapeHtml(previewEmbedUrl)}" title="${escapeHtml(selectedVideo.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+                    : `<div class="unit-video-preview-fallback"><p>此網址不支援在網頁內嵌預覽。</p><a class="btn primary" href="${escapeHtml(selectedVideo.url)}" target="_blank" rel="noopener noreferrer">開啟影片連結</a></div>`}
+                ` : '<div class="unit-video-preview-empty">請在左側選擇影片並按「預覽」。</div>'}
+              </aside>
+            </div>` : '<div class="empty">尚未新增影片連結，按「新增影片」依單元收藏教學影片。</div>'}
+          </div>`;
+      }
+      function getUnitVideoEmbedUrl(rawUrl) {
+        try {
+          const url = new URL(rawUrl);
+          if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+          const host = url.hostname.toLowerCase().replace(/^www\./, "");
+          let videoId = "";
+          if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+          if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
+            if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+            else if (/^\/(embed|shorts)\//.test(url.pathname)) videoId = url.pathname.split("/")[2] || "";
+          }
+          if (/^[A-Za-z0-9_-]{6,}$/.test(videoId)) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
+          if (host === "vimeo.com" || host === "player.vimeo.com") {
+            const match = url.pathname.match(/(?:^|\/)(\d+)(?:$|\/)/);
+            if (match) return `https://player.vimeo.com/video/${encodeURIComponent(match[1])}`;
+          }
+          return "";
+        } catch {
+          return "";
+        }
+      }
+      function editUnitVideo(videoId = "") {
+        const existing = videoId ? data.unitVideos.find((video) => video.id === videoId) : null;
+        if (videoId && !existing) {
+          showToast("找不到這筆影片連結");
+          return;
+        }
+        const unit = existing?.unit || "";
+        const title = existing?.title || "";
+        const url = existing?.url || "";
+        const body = `<div class="field-grid">
+          <div class="field full"><label for="unitVideoUnit">單元名稱</label><input id="unitVideoUnit" maxlength="80" value="${escapeHtml(unit)}" placeholder="例如：水的三態"></div>
+          <div class="field full"><label for="unitVideoTitle">影片標題</label><input id="unitVideoTitle" maxlength="120" value="${escapeHtml(title)}" placeholder="例如：水循環動畫"></div>
+          <div class="field full"><label for="unitVideoUrl">影片網址</label><input id="unitVideoUrl" type="url" inputmode="url" maxlength="2048" value="${escapeHtml(url)}" placeholder="https://..." autocomplete="url"></div>
+        </div>`;
+        openModal(existing ? "編輯單元影片" : "新增單元影片", "輸入單元、影片標題與完整網址（需以 https:// 或 http:// 開頭）。", body, "儲存影片", () => {
+          const nextUnit = document.getElementById("unitVideoUnit").value.trim();
+          const nextTitle = document.getElementById("unitVideoTitle").value.trim();
+          const rawUrl = document.getElementById("unitVideoUrl").value.trim();
+          let parsedUrl;
+          try {
+            parsedUrl = new URL(rawUrl);
+          } catch {
+            showToast("請輸入有效的影片網址");
+            return;
+          }
+          if (!nextUnit || !nextTitle) {
+            showToast("請填寫單元名稱與影片標題");
+            return;
+          }
+          if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+            showToast("影片網址需使用 http:// 或 https://");
+            return;
+          }
+          const video = { id: existing?.id || uid(), unit: nextUnit, title: nextTitle, url: parsedUrl.href };
+          if (existing) {
+            const index = data.unitVideos.findIndex((item) => item.id === existing.id);
+            if (index < 0) {
+              showToast("這筆影片連結已不存在");
+              return;
+            }
+            data.unitVideos[index] = video;
+          } else {
+            data.unitVideos.push(video);
+          }
+          if (!persist()) return;
+          closeModal();
+          selectedUnitVideoId = video.id;
+          renderUnitVideos();
+          showToast(existing ? "影片連結已更新" : "影片連結已新增");
+        });
+      }
+      function deleteUnitVideo(videoId) {
+        const video = data.unitVideos.find((item) => item.id === videoId);
+        if (!video || !confirm(`確定刪除「${video.title}」的影片連結嗎？`)) return;
+        data.unitVideos = data.unitVideos.filter((item) => item.id !== videoId);
+        if (selectedUnitVideoId === videoId) selectedUnitVideoId = "";
+        if (!persist()) return;
+        renderUnitVideos();
+        showToast("影片連結已刪除");
+      }
       function renderManage() {
         const root = document.getElementById("mainView");
         const classroom = getClass();
@@ -1656,13 +1815,21 @@
           root.innerHTML = '<div class="main-card empty"><div class="empty-icon">👩‍🏫</div><strong>先新增一個班級</strong><p>建立班級後，就可以管理學生名單。</p><button class="btn primary" data-action="add-class">＋ 新增班級</button></div>';
           return;
         }
+        const sortedStudents = [...classroom.students].sort((a, b) => {
+          const seatA = studentSeatNumber(a);
+          const seatB = studentSeatNumber(b);
+          if (seatA !== null && seatB !== null) return seatA - seatB;
+          if (seatA !== null) return -1;
+          if (seatB !== null) return 1;
+          return studentDisplayName(a).localeCompare(studentDisplayName(b), "zh-Hant", { numeric: true });
+        });
         root.innerHTML = `
           <div class="main-card">
             ${renderClassSwitcher()}
             <div class="section-head"><div><h3>班級與學生</h3><p>管理「${escapeHtml(classroom.name)}」的班級名稱與學生名單；班級按鈕以 1–${data.classes.length} 編號。</p></div><div class="manage-actions"><button class="btn small" type="button" data-action="add-class">＋ 新增班級</button><button class="btn danger small" type="button" data-action="delete-class">刪除此班級</button></div></div>
             <div class="class-settings"><div class="field"><label for="editClassName">班級名稱</label><input id="editClassName" value="${escapeHtml(classroom.name)}" placeholder="例如：三年一班"></div><button class="btn" type="button" data-action="rename-class">更新名稱</button></div>
             <div class="management-block"><div class="section-head"><div><h3>學生名單</h3><p>預設座號為 1–16 號及 21–33 號；座號不設範圍，可新增任意正整數座號。目前 ${classroom.students.length} 位。修改名單不會刪除其他學生的紀錄。</p></div><button class="btn primary small" type="button" data-action="add-student">＋ 新增學生</button></div>
-              <div class="student-manage">${classroom.students.length ? classroom.students.map((student) => {
+              <div class="student-manage">${sortedStudents.length ? sortedStudents.map((student) => {
                 const seat = studentSeatNumber(student);
                 const displayName = studentDisplayName(student);
                 return `<div class="student-manage-card"><button class="student-edit" type="button" data-action="edit-student" data-student="${escapeHtml(student.id)}" aria-label="編輯${escapeHtml(displayName)}">${seat === null ? `<strong>${escapeHtml(displayName)}</strong>` : `<strong>${seat}</strong>${displayName !== String(seat) ? `<small>${escapeHtml(displayName)}</small>` : ""}`}</button><button class="icon-btn" type="button" data-action="delete-student" data-student="${escapeHtml(student.id)}" aria-label="刪除${escapeHtml(displayName)}" title="刪除學生">✕</button></div>`;
@@ -2231,6 +2398,13 @@
         else if (action === "save-lesson") saveLesson();
         else if (action === "delete-lesson") deleteLesson();
         else if (action === "delete-saved-lesson") deleteSavedLesson(button.dataset.lessonId);
+        else if (action === "preview-unit-video") {
+          selectedUnitVideoId = button.dataset.videoId;
+          renderUnitVideos();
+        }
+        else if (action === "add-unit-video") editUnitVideo();
+        else if (action === "edit-unit-video") editUnitVideo(button.dataset.videoId);
+        else if (action === "delete-unit-video") deleteUnitVideo(button.dataset.videoId);
         else if (action === "add-student") addStudent();
         else if (action === "edit-student") editStudent(button.dataset.student);
         else if (action === "rename-class") {
