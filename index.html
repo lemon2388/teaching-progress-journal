@@ -264,10 +264,6 @@
     .weekly-progress-class { align-self: stretch; padding: 16px 12px; border-right: 1px solid #e2d5ca; background: #f5eee7; color: #5b3827; font-size: 14px; }
     .weekly-progress-content { min-width: 0; }
     .weekly-progress-record-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-    .unit-video-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .unit-video-actions .btn { flex: 1; }
-    .unit-video-layout { grid-template-columns: minmax(0, 1fr); }
-    .unit-video-preview { position: static; width: 100%; }
     .weekly-progress-meta { display: grid; gap: 4px; color: #5b3827; }
     .weekly-progress-meta strong { color: #5b3827; font-size: 14px; }
     .weekly-progress-meta small { color: #70584a; font-size: 12px; }
@@ -284,16 +280,35 @@
     .unit-video-list { display: grid; gap: 9px; }
     .unit-video-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid #e3e9e2; border-radius: 9px; background: #fff; }
     .unit-video-card.selected { border-color: #76a68a; box-shadow: inset 0 0 0 1px #76a68a; background: #f7fbf8; }
-    .unit-video-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 42%); align-items: start; gap: 14px; }
-    .unit-video-preview { position: sticky; top: 18px; min-width: 0; padding: 14px; border: 1px solid #dfe6df; border-radius: 11px; background: #fafbf8; }
+    .unit-video-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 280px); align-items: start; gap: 12px; }
+    .unit-video-preview { position: sticky; top: 18px; min-width: 0; max-height: calc(100vh - 36px); overflow: auto; padding: 10px; border: 1px solid #dfe6df; border-radius: 11px; background: #fafbf8; }
     .unit-video-preview h4 { margin: 0 0 10px; color: #5b3827; font-size: 16px; overflow-wrap: anywhere; }
-    .unit-video-preview-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #eef1ec; }
-    .unit-video-preview-empty { min-height: 180px; display: grid; place-items: center; padding: 18px; border: 1px dashed #dfe6df; border-radius: 8px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.6; }
-    .unit-video-preview-fallback { min-height: 180px; display: grid; align-content: center; gap: 10px; padding: 18px; border: 1px solid #e7ded4; border-radius: 8px; background: #fffaf5; }
+    .unit-video-preview-frame { width: 100%; max-height: 158px; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #eef1ec; }
+    .unit-video-preview-empty { min-height: 120px; display: grid; place-items: center; padding: 12px; border: 1px dashed #dfe6df; border-radius: 8px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.6; }
+    .unit-video-preview-fallback { min-height: 120px; display: grid; align-content: center; gap: 8px; padding: 12px; border: 1px solid #e7ded4; border-radius: 8px; background: #fffaf5; }
     .unit-video-preview-fallback p { margin: 0; color: #70584a; line-height: 1.6; overflow-wrap: anywhere; }
     .unit-video-title { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
     .unit-video-link { display: inline-block; margin-top: 5px; color: var(--green-dark); font-size: 13px; overflow-wrap: anywhere; }
     .unit-video-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .unit-video-unit-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+    .unit-video-unit-options .btn { width: 100%; min-width: 0; padding-inline: 6px; }
+    .planning-week-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .planning-week-nav { display: flex; gap: 5px; }
+    .planning-week-label { color: #5b3827; font-size: 16px; font-weight: 750; }
+    .planning-calendar-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .planning-calendar-day { min-width: 0; min-height: 210px; padding: 10px; border: 1px solid #dfe6df; border-radius: 10px; background: #fafbf8; }
+    .planning-calendar-day.today { border-color: #76a68a; box-shadow: inset 0 0 0 1px #76a68a; }
+    .planning-calendar-day.holiday { background: #fff0f3; }
+    .planning-calendar-date { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid #e6ebe5; color: #5b3827; }
+    .planning-calendar-date strong { font-size: 15px; }
+    .planning-calendar-date small { color: var(--muted); font-size: 11px; }
+    .planning-holiday-mark { color: #a66a1e; font-size: 11px; font-weight: 750; }
+    .planning-period-list { display: grid; gap: 7px; }
+    .planning-period-card { min-width: 0; padding: 8px; border: 1px solid #e6ebe5; border-radius: 8px; background: #fff; overflow-wrap: anywhere; }
+    .planning-period-card strong { display: block; color: #5b3827; font-size: 12px; }
+    .planning-period-card .planning-class { display: block; margin-top: 3px; color: var(--green-dark); font-size: 13px; font-weight: 750; }
+    .planning-period-card .planning-progress { display: block; margin-top: 4px; color: #53645b; font-size: 13px; line-height: 1.45; }
+    .planning-empty { color: var(--muted); font-size: 12px; line-height: 1.5; }
     .mark-all-present { white-space: nowrap; }
     .notice { margin-top: 18px; padding: 11px 13px; background: #f8f8f3; color: #7d8981; border-radius: 9px; font-size: 11px; line-height: 1.6; }
     .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 20; padding: 18px; background: #1d2b2580; align-items: center; justify-content: center; }
@@ -313,8 +328,26 @@
     .back-to-top[hidden] { display: none; }
     .back-to-top-icon { font-size: 20px; line-height: 1; }
     .mobile-class-select { display: none; }
+    @media (max-width: 980px) {
+      .unit-video-layout { grid-template-columns: minmax(0, 1fr); }
+      .unit-video-preview { position: static; width: 100%; max-height: none; overflow: visible; }
+      .unit-video-preview-frame { max-height: 220px; }
+      .unit-video-preview-empty, .unit-video-preview-fallback { min-height: 100px; }
+      .planning-calendar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 760px) {
       .app { padding: 16px 12px 32px; }
+      .unit-video-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .unit-video-actions .btn { flex: 1; min-width: 0; }
+      .unit-video-unit-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .unit-video-preview { padding: 12px; }
+      .unit-video-preview-frame { max-height: 180px; }
+      .unit-video-group { padding: 12px; }
+      .planning-week-toolbar { align-items: stretch; flex-direction: column; }
+      .planning-week-label { text-align: center; }
+      .planning-week-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .planning-calendar-grid { grid-template-columns: minmax(0, 1fr); }
+      .planning-calendar-day { min-height: 0; }
       .topbar { align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
       .brand { width: 100%; }
       .today-label { display: block; width: 100%; text-align: left; font-size: 12px; }
@@ -495,6 +528,7 @@
         </div>
         <nav class="tabs" role="tablist" aria-label="主要功能">
           <button class="tab" role="tab" aria-selected="true" aria-controls="scheduleOverview" data-tab="schedule" type="button">課表</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="planningCalendar" type="button">行事曆</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="weeklyProgress" type="button">每週進度</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="attendance" type="button">學生出缺席</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="situations" type="button">特殊狀況</button>
@@ -1376,7 +1410,8 @@
         document.getElementById("scheduleOverview").hidden = !showSchedule;
         document.getElementById("mainView").hidden = showSchedule;
         if (showSchedule) return;
-        if (activeTab === "weeklyProgress") renderWeeklyProgress();
+        if (activeTab === "planningCalendar") renderPlanningCalendar();
+        else if (activeTab === "weeklyProgress") renderWeeklyProgress();
         else if (activeTab === "attendance") renderDaily();
         else if (activeTab === "situations") renderStudentSituations();
         else if (activeTab === "prep") renderPrep();
@@ -1560,6 +1595,61 @@
             persist();
           });
         });
+      }
+      function renderPlanningCalendar() {
+        const root = document.getElementById("mainView");
+        const weekDates = getWeekDates(scheduleWeekDate);
+        const todayDate = dateString(new Date());
+        const start = weekDates[0].slice(5).replace("-", "/");
+        const end = weekDates[4].slice(5).replace("-", "/");
+        const dayCards = weekDates.map((date, dayIndex) => {
+          const periodCards = [];
+          for (let period = 1; period <= PERIOD_RANGES.length; period++) {
+            const slot = getScheduleSlot(date, period);
+            if (!slot?.classId) continue;
+            const classroom = data.classes.find((item) => item.id === slot.classId);
+            if (!classroom) continue;
+            const plan = getLessonPlan(classroom.id, date, period);
+            const plannedLessonId = getPlannedLessonId(plan, date);
+            const planned = plannedLessonId
+              ? data.lessons[plannedLessonId]?.plannedProgress?.trim() || ""
+              : plan.plannedOverride?.trim() || "";
+            periodCards.push(`
+              <article class="planning-period-card">
+                <strong>第 ${period} 節${periodTimeStack(period)}</strong>
+                <span class="planning-class">${escapeHtml(classroom.name)}</span>
+                <span class="planning-progress">${planned ? escapeHtml(planned) : "尚未設定預計進度"}</span>
+              </article>`);
+          }
+          const holiday = Boolean(data.holidays[date]);
+          const dayClasses = ["planning-calendar-day"];
+          if (date === todayDate) dayClasses.push("today");
+          if (holiday) dayClasses.push("holiday");
+          return `
+            <section class="${dayClasses.join(" ")}" aria-label="${escapeHtml(formatDate(date))}">
+              <div class="planning-calendar-date">
+                <strong>${escapeHtml(WEEKDAYS[dayIndex])}</strong>
+                <small>${date.slice(5).replace("-", "/")}</small>
+              </div>
+              ${holiday ? '<div class="planning-holiday-mark">放假</div>' : ""}
+              <div class="planning-period-list">${periodCards.length ? periodCards.join("") : '<p class="planning-empty">本日無課程安排</p>'}</div>
+            </section>`;
+        }).join("");
+        root.innerHTML = `
+          <div class="main-card">
+            <div class="section-head">
+              <div><h3>每週行事曆</h3><p>顯示課表中各班每節的預計教學進度，資料直接沿用課表、調課與備課設定。</p></div>
+            </div>
+            <div class="planning-week-toolbar">
+              <strong class="planning-week-label">${start} – ${end}</strong>
+              <div class="planning-week-nav" aria-label="切換行事曆週次">
+                <button type="button" class="btn" data-action="planning-week" data-offset="-7" aria-label="上一週">‹ 上週</button>
+                <button type="button" class="btn" data-action="planning-week" data-offset="0">本週</button>
+                <button type="button" class="btn" data-action="planning-week" data-offset="7" aria-label="下一週">下週 ›</button>
+              </div>
+            </div>
+            <div class="planning-calendar-grid">${dayCards}</div>
+          </div>`;
       }
       function renderWeeklyProgress() {
         const root = document.getElementById("mainView");
@@ -1758,7 +1848,13 @@
         const title = existing?.title || "";
         const url = existing?.url || "";
         const body = `<div class="field-grid">
-          <div class="field full"><label for="unitVideoUnit">單元名稱</label><input id="unitVideoUnit" maxlength="80" value="${escapeHtml(unit)}" placeholder="例如：水的三態"></div>
+          <div class="field full">
+            <label for="unitVideoUnit">單元名稱</label>
+            <div class="unit-video-unit-options" aria-label="常用單元">
+              ${["單元一", "單元二", "單元三", "單元四"].map((preset) => `<button type="button" class="btn small${unit === preset ? " primary" : ""}" data-action="select-unit-video-preset" data-unit="${escapeHtml(preset)}">${escapeHtml(preset)}</button>`).join("")}
+            </div>
+            <input id="unitVideoUnit" maxlength="80" value="${escapeHtml(unit)}" placeholder="可直接點選上方單元，或自訂輸入">
+          </div>
           <div class="field full"><label for="unitVideoTitle">影片標題</label><input id="unitVideoTitle" maxlength="120" value="${escapeHtml(title)}" placeholder="例如：水循環動畫"></div>
           <div class="field full"><label for="unitVideoUrl">影片網址</label><input id="unitVideoUrl" type="url" inputmode="url" maxlength="2048" value="${escapeHtml(url)}" placeholder="https://..." autocomplete="url"></div>
         </div>`;
@@ -1797,6 +1893,11 @@
           selectedUnitVideoId = video.id;
           renderUnitVideos();
           showToast(existing ? "影片連結已更新" : "影片連結已新增");
+        });
+        document.getElementById("unitVideoUnit")?.addEventListener("input", (event) => {
+          document.querySelectorAll('[data-action="select-unit-video-preset"]').forEach((button) => {
+            button.classList.toggle("primary", button.dataset.unit === event.target.value.trim());
+          });
         });
       }
       function deleteUnitVideo(videoId) {
@@ -2363,6 +2464,13 @@
         else if (action === "weekly-progress-class") {
           const section = document.getElementById(`weekly-progress-${button.dataset.classId}`);
           section?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "planning-week") {
+          const offset = Number(button.dataset.offset);
+          if (![-7, 0, 7].includes(offset)) return;
+          scheduleWeekDate = offset === 0 ? defaultWeekDate() : shiftDate(scheduleWeekDate, offset);
+          const weekday = dateWeekdayIndex(scheduleWeekDate);
+          if (weekday !== null) selectedScheduleDay = weekday;
+          render();
         } else if (action === "weekly-progress-week") {
           const offset = Number(button.dataset.offset);
           if (![-7, 0, 7].includes(offset)) return;
@@ -2556,6 +2664,16 @@
       document.getElementById("modalContent").addEventListener("click", (event) => {
         if (event.target.closest('[data-action="close-modal"]')) closeModal();
         else if (event.target.closest('[data-action="calendar-toggle-holiday"]')) toggleCalendarHolidayInModal();
+        else {
+          const preset = event.target.closest('[data-action="select-unit-video-preset"]');
+          if (preset) {
+            const input = document.getElementById("unitVideoUnit");
+            if (input) input.value = preset.dataset.unit;
+            document.querySelectorAll('[data-action="select-unit-video-preset"]').forEach((button) => {
+              button.classList.toggle("primary", button === preset);
+            });
+          }
+        }
       });
       document.getElementById("modalBackdrop").addEventListener("click", (event) => {
         if (event.target.id === "modalBackdrop") closeModal();
