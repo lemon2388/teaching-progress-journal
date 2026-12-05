@@ -528,7 +528,7 @@
         </div>
         <nav class="tabs" role="tablist" aria-label="主要功能">
           <button class="tab" role="tab" aria-selected="true" aria-controls="scheduleOverview" data-tab="schedule" type="button">課表</button>
-          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="planningCalendar" type="button">行事曆</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="planningCalendar" type="button">預定進度</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="weeklyProgress" type="button">每週進度</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="attendance" type="button">學生出缺席</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="situations" type="button">特殊狀況</button>
@@ -1616,7 +1616,7 @@
               : plan.plannedOverride?.trim() || "";
             periodCards.push(`
               <article class="planning-period-card">
-                <strong>第 ${period} 節${periodTimeStack(period)}</strong>
+                <strong>第 ${period} 節</strong>
                 <span class="planning-class">${escapeHtml(classroom.name)}</span>
                 <span class="planning-progress">${planned ? escapeHtml(planned) : "尚未設定預計進度"}</span>
               </article>`);
@@ -1638,11 +1638,11 @@
         root.innerHTML = `
           <div class="main-card">
             <div class="section-head">
-              <div><h3>每週行事曆</h3><p>顯示課表中各班每節的預計教學進度，資料直接沿用課表、調課與備課設定。</p></div>
+              <div><h3>預定進度</h3><p>顯示課表中各班每節的預計教學進度，資料直接沿用課表、調課與備課設定。</p></div>
             </div>
             <div class="planning-week-toolbar">
               <strong class="planning-week-label">${start} – ${end}</strong>
-              <div class="planning-week-nav" aria-label="切換行事曆週次">
+              <div class="planning-week-nav" aria-label="切換預定進度週次">
                 <button type="button" class="btn" data-action="planning-week" data-offset="-7" aria-label="上一週">‹ 上週</button>
                 <button type="button" class="btn" data-action="planning-week" data-offset="0">本週</button>
                 <button type="button" class="btn" data-action="planning-week" data-offset="7" aria-label="下一週">下週 ›</button>
