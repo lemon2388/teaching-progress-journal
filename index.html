@@ -1464,7 +1464,7 @@
                 const slotLabel = `${WEEKDAYS[dayIndex]}第 ${period} 節 ${classroom.name}`;
                 return `<td class="${dayCellClass}"><div class="schedule-slot ${active ? "active" : ""}">
                   <div class="schedule-slot-head"><button type="button" class="schedule-open" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}">${escapeHtml(classroom.name)}</button><button type="button" class="schedule-reschedule" data-action="reschedule" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" data-move-id="${escapeHtml(slot.moveId)}" aria-label="${escapeHtml(slotLabel)}調課">調課</button><button type="button" class="schedule-clear" data-action="clear-schedule-progress" data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" aria-label="${escapeHtml(slotLabel)}清除預計與實際教到" title="清除本節預計與實際教到">清除</button></div>
-                  ${slot.moved ? `<div class="rescheduled-label">本週調入<button type="button" class="schedule-restore" data-action="restore-schedule-move" data-move-id="${escapeHtml(slot.moveId)}">恢復原節次</button></div>` : ""}
+                  ${slot.moved ? `<div class="rescheduled-label">調課調入<button type="button" class="schedule-restore" data-action="restore-schedule-move" data-move-id="${escapeHtml(slot.moveId)}">恢復原節次</button></div>` : ""}
                   <select class="schedule-source-select" data-planned-source data-schedule-class="${escapeHtml(classroom.id)}" data-schedule-date="${date}" data-schedule-period="${period}" aria-label="${escapeHtml(slotLabel)}選擇預計教到來源" title="可選擇已儲存備課的預計教到，或自行輸入">
                     <option value="manual" ${plannedSource === "manual" ? "selected" : ""}>手動輸入</option>
                     ${savedPlans.map(([lessonId, savedLesson]) => `<option value="lesson:${escapeHtml(lessonId)}" ${plannedLessonId === lessonId ? "selected" : ""}>備課 ${savedLesson.date.slice(5).replace("-", "/")}：${escapeHtml(savedLesson.plannedProgress)}</option>`).join("")}
@@ -2155,20 +2155,15 @@
           return;
         }
         const weekDates = getWeekDates(fromDate);
-        const availableDates = weekDates
-          .map((date, dayIndex) => ({ date, dayIndex }))
-          .filter(({ date }) => date !== fromDate && Array.from({ length: 7 }, (_, index) => index + 1).some((period) => !getScheduleSlot(date, period)?.classId));
-        if (!availableDates.length) {
-          showToast("本週其他日期沒有可調入的空堂");
-          return;
-        }
-        const dateOptions = availableDates.map(({ date, dayIndex }) => `<option value="${date}">${WEEKDAYS[dayIndex]} ${date.slice(5).replace("-", "/")}</option>`).join("");
-        const body = `<p class="schedule-help">將「${escapeHtml(classroom.name)}」${fromDate} 第 ${fromPeriod} 節移到本週其他日期的空堂；只調整這一週，不會改動固定週課表。</p><div class="progress-selectors"><div class="field"><label for="rescheduleDate">選擇日期</label><select id="rescheduleDate">${dateOptions}</select></div><div class="field"><label for="reschedulePeriod">選擇節數</label><select id="reschedulePeriod"></select></div></div>`;
-        openModal("調整課程時段", "僅影響目前這一週，課程進度會一併移到新時段。", body, "確認調課", () => {
+        const defaultTargetDate = weekDates.find((date) =>
+          date !== fromDate && Array.from({ length: 7 }, (_, index) => index + 1).some((period) => !getScheduleSlot(date, period)?.classId)
+        ) || "";
+        const body = `<p class="schedule-help">將「${escapeHtml(classroom.name)}」${fromDate} 第 ${fromPeriod} 節移到其他週一至週五的空堂；不會改動固定週課表。</p><div class="progress-selectors"><div class="field"><label for="rescheduleDate">選擇日期</label><input id="rescheduleDate" type="date" value="${defaultTargetDate}" required></div><div class="field"><label for="reschedulePeriod">選擇節數</label><select id="reschedulePeriod"></select></div></div>`;
+        openModal("調整課程時段", "可調整至其他週的平日空堂，課程進度會一併移到新時段。", body, "確認調課", () => {
           const toDate = document.getElementById("rescheduleDate").value;
           const toPeriod = Number(document.getElementById("reschedulePeriod").value);
           const currentSource = getScheduleSlot(fromDate, fromPeriod);
-          if (!weekDates.includes(toDate) || toDate === fromDate || !Number.isInteger(toPeriod) || toPeriod < 1 || toPeriod > 7 || currentSource?.classId !== classId || getScheduleSlot(toDate, toPeriod)?.classId) {
+          if (!toDate || dateWeekdayIndex(toDate) === null || toDate === fromDate || !Number.isInteger(toPeriod) || toPeriod < 1 || toPeriod > 7 || currentSource?.classId !== classId || getScheduleSlot(toDate, toPeriod)?.classId) {
             showToast("這個時段已不可用，請重新選擇");
             return;
           }
@@ -2227,11 +2222,13 @@
         const refreshPeriods = () => {
           const date = dateSelect.value;
           const freePeriods = Array.from({ length: 7 }, (_, index) => index + 1)
-            .filter((period) => !getScheduleSlot(date, period)?.classId);
-          periodSelect.innerHTML = Array.from({ length: 7 }, (_, index) => {
-            const period = index + 1;
-            return `<option value="${period}" ${freePeriods.includes(period) ? "" : "disabled"} ${freePeriods[0] === period ? "selected" : ""}>第 ${period} 節（${periodTimeLabel(period)}）${freePeriods.includes(period) ? "" : "已有課"}</option>`;
-          }).join("");
+            .filter((period) => dateWeekdayIndex(date) !== null && !getScheduleSlot(date, period)?.classId);
+          periodSelect.innerHTML = freePeriods.length
+            ? Array.from({ length: 7 }, (_, index) => {
+              const period = index + 1;
+              return `<option value="${period}" ${freePeriods.includes(period) ? "" : "disabled"} ${freePeriods[0] === period ? "selected" : ""}>第 ${period} 節（${periodTimeLabel(period)}）${freePeriods.includes(period) ? "" : "已有課"}</option>`;
+            }).join("")
+            : '<option value="" selected>請選擇有空堂的平日</option>';
         };
         dateSelect.addEventListener("change", refreshPeriods);
         refreshPeriods();
