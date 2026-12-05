@@ -1741,6 +1741,7 @@
           <div class="main-card">
             <div class="section-head"><div><h3>備課手帳</h3><p>${formatDate(selectedDate)} 可直接輸入備課內容；同一天可新增多筆。</p></div>${lesson ? '<button class="btn danger small" type="button" data-action="delete-lesson">刪除此備課</button>' : ""}</div>
             <div class="field-grid">
+              <div class="field"><label for="prepLessonDate">備課日期</label><input id="prepLessonDate" type="date" value="${escapeHtml(lesson?.date || selectedDate)}"><small>變更日期後按「儲存備課」套用。</small></div>
               <div class="field full"><label for="plannedProgress">備課範圍</label><input id="plannedProgress" type="text" value="${escapeHtml(lesson?.plannedProgress || "")}" placeholder="例如：水循環／課本第 42–45 頁"></div>
               <div class="field full"><label for="lessonContent">教學內容與流程</label><textarea id="lessonContent" placeholder="寫下要講的重點、提問，以及引起動機、示範、練習等流程…">${escapeHtml([lesson?.content, lesson?.flow].filter(Boolean).join("\n\n"))}</textarea></div>
               <div class="field"><label for="lessonMaterials">教材／教具</label><textarea id="lessonMaterials" placeholder="課本、學習單、教具或其他準備…">${escapeHtml(lesson?.materials || "")}</textarea></div>
@@ -2279,11 +2280,22 @@
       }
       function saveLesson() {
         const current = getLesson() || { id: uid(), date: selectedDate, createdAt: Date.now() };
+        const targetDate = document.getElementById("prepLessonDate").value;
+        if (!targetDate) {
+          showToast("請選擇備課日期");
+          return;
+        }
         const values = {
           plannedProgress: document.getElementById("plannedProgress").value.trim(),
           content: document.getElementById("lessonContent").value.trim(),
           materials: document.getElementById("lessonMaterials").value.trim()
         };
+        const dateConflicts = Object.values(data.lessons).filter((lesson) =>
+          lesson.id !== current.id && lesson.date === targetDate &&
+          [lesson.plannedProgress, lesson.content, lesson.flow, lesson.materials].some((value) => String(value || "").trim())
+        );
+        if (targetDate !== current.date && dateConflicts.length &&
+          !confirm(`${formatDate(targetDate)}已有 ${dateConflicts.length} 份備課。移動後會與既有內容並列，不會覆蓋；確定移動嗎？`)) return;
         if (!Object.values(values).some(Boolean)) {
           if (selectedPrepLessonId) {
             delete data.lessons[selectedPrepLessonId];
@@ -2292,7 +2304,10 @@
           selectedPrepLessonId = "";
           persist(); render(); showToast("空白備課已清除"); return;
         }
-        data.lessons[current.id] = { ...current, ...values, id: current.id, date: selectedDate, updatedAt: Date.now() };
+        if (targetDate !== current.date) preserveLessonReferences(current.id);
+        data.lessons[current.id] = { ...current, ...values, id: current.id, date: targetDate, updatedAt: Date.now() };
+        selectedDate = targetDate;
+        syncScheduleWeekToDate(targetDate);
         selectedPrepLessonId = "";
         persist(); render(); showToast("備課已儲存");
       }
@@ -2314,6 +2329,16 @@
             plan.plannedLessonId = "";
             plan.plannedLessonDate = "";
             plan.plannedSource = "manual";
+          }
+        });
+      }
+      function preserveLessonReferences(id) {
+        Object.entries(data.lessonPlans).forEach(([key, plan]) => {
+          if (plan.plannedSource === "manual" || plan.plannedOverride || plan.plannedLessonId) return;
+          const [, date] = key.split("::");
+          if (date && getPlannedLessonId(plan, date) === id) {
+            plan.plannedLessonId = id;
+            plan.plannedLessonDate = "";
           }
         });
       }
