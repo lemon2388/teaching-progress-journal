@@ -282,6 +282,17 @@
     .unit-video-unit-tab[aria-selected="true"] { border-color: var(--green); background: var(--green); color: #fff; }
     .unit-video-unit-count { min-width: 20px; padding: 1px 5px; border-radius: 999px; background: #eef3ee; color: #53645b; font-size: 11px; text-align: center; }
     .unit-video-unit-tab[aria-selected="true"] .unit-video-unit-count { background: #ffffff33; color: #fff; }
+    .html-game-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #e3e9e2; }
+    .html-game-tab { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 7px 12px; border: 1px solid #dfe6df; border-radius: 999px; background: #fff; color: #53645b; font-size: 13px; font-weight: 700; }
+    .html-game-tab[aria-selected="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+    .html-game-count { min-width: 20px; padding: 1px 5px; border-radius: 999px; background: #eef3ee; color: #53645b; font-size: 11px; text-align: center; }
+    .html-game-tab[aria-selected="true"] .html-game-count { background: #ffffff33; color: #fff; }
+    .html-game-list { display: grid; gap: 9px; }
+    .html-game-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid #e3e9e2; border-radius: 9px; background: #fff; }
+    .html-game-name { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .html-game-description { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+    .html-game-link { display: inline-block; margin-top: 5px; color: var(--green-dark); font-size: 13px; overflow-wrap: anywhere; }
+    .html-game-actions { display: flex; flex-wrap: wrap; gap: 5px; }
     .unit-video-list { display: grid; gap: 9px; }
     .unit-video-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px; border: 1px solid #e3e9e2; border-radius: 9px; background: #fff; }
     .unit-video-card.selected { border-color: #76a68a; box-shadow: inset 0 0 0 1px #76a68a; background: #f7fbf8; }
@@ -344,11 +355,14 @@
       .app { padding: 16px 12px 32px; }
       .unit-video-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .unit-video-actions .btn { flex: 1; min-width: 0; }
+      .html-game-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .html-game-actions .btn { flex: 1; min-width: 0; }
       .unit-video-unit-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .unit-video-preview { padding: 12px; }
       .unit-video-preview-frame { max-height: 180px; }
       .unit-video-group { padding: 12px; }
       .unit-video-unit-tab { min-height: 42px; }
+      .html-game-tab { min-height: 42px; }
       .planning-week-toolbar { align-items: stretch; flex-direction: column; }
       .planning-week-label { text-align: center; }
       .planning-week-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -540,6 +554,7 @@
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="situations" type="button">特殊狀況</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="prep" type="button">備課手帳</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="unitVideos" type="button">單元影片</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="htmlGames" type="button">遊戲</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="manage" type="button">班級與學生</button>
           <button class="tab" role="tab" aria-selected="false" aria-controls="mainView" data-tab="calendar" type="button">重大行事曆</button>
         </nav>
@@ -671,6 +686,7 @@
         lessonPlans: {},
         studentNotes: {},
         unitVideos: [],
+        htmlGames: [],
         lessonAttendance: {},
         rescheduledLessons: []
       });
@@ -685,6 +701,7 @@
       let selectedPrepLessonId = "";
       let selectedUnitVideoId = "";
       let selectedUnitVideoUnit = "";
+      let selectedHtmlGameUnit = "";
       let activeTab = "schedule";
       let toastTimer;
       let absenceTimer;
@@ -726,6 +743,16 @@
                 unit: typeof item.unit === "string" ? item.unit : "",
                 title: typeof item.title === "string" ? item.title : "",
                 url: typeof item.url === "string" ? item.url : ""
+              }))
+            : [];
+          parsed.htmlGames = Array.isArray(parsed.htmlGames)
+            ? parsed.htmlGames.filter((item) => item && typeof item === "object" && !Array.isArray(item))
+              .map((item) => ({
+                id: typeof item.id === "string" && item.id ? item.id : uid(),
+                unit: typeof item.unit === "string" ? item.unit : "",
+                title: typeof item.title === "string" ? item.title : "",
+                url: typeof item.url === "string" ? item.url : "",
+                description: typeof item.description === "string" ? item.description : ""
               }))
             : [];
           parsed.lessonAttendance ||= {};
@@ -1423,6 +1450,7 @@
         else if (activeTab === "situations") renderStudentSituations();
         else if (activeTab === "prep") renderPrep();
         else if (activeTab === "unitVideos") renderUnitVideos();
+        else if (activeTab === "htmlGames") renderHtmlGames();
         else if (activeTab === "manage") renderManage();
         else renderCalendar();
       }
@@ -1924,6 +1952,117 @@
         if (!persist()) return;
         renderUnitVideos();
         showToast("影片連結已刪除");
+      }
+      function renderHtmlGames() {
+        const root = document.getElementById("mainView");
+        const gamesByUnit = new Map();
+        [...data.htmlGames]
+          .sort((a, b) => a.unit.localeCompare(b.unit, "zh-Hant", { numeric: true }) || a.title.localeCompare(b.title, "zh-Hant", { numeric: true }))
+          .forEach((game) => {
+            if (!gamesByUnit.has(game.unit)) gamesByUnit.set(game.unit, []);
+            gamesByUnit.get(game.unit).push(game);
+          });
+        const units = [...gamesByUnit.keys()];
+        if (!units.includes(selectedHtmlGameUnit)) selectedHtmlGameUnit = units[0] || "";
+        const selectedGames = gamesByUnit.get(selectedHtmlGameUnit) || [];
+        root.innerHTML = `
+          <div class="main-card">
+            <div class="section-head">
+              <div><h3>遊戲</h3><p>依單元收藏遊戲連結與玩法備註。遊戲需先發布到可開啟的網址；這裡儲存連結，不會上傳 HTML 檔案。</p></div>
+              <button type="button" class="btn primary small" data-action="add-html-game">＋ 新增遊戲</button>
+            </div>
+            ${gamesByUnit.size ? `
+              <div class="html-game-tabs" role="tablist" aria-label="選擇遊戲單元">${units.map((unit, index) => `
+                <button type="button" class="html-game-tab" role="tab" id="html-game-tab-${index}" aria-selected="${unit === selectedHtmlGameUnit}" aria-controls="html-game-panel" data-action="select-html-game-unit" data-unit="${escapeHtml(unit)}">${escapeHtml(unit)}<span class="html-game-count">${gamesByUnit.get(unit).length}</span></button>`).join("")}
+              </div>
+              <section class="unit-video-group" id="html-game-panel" role="tabpanel" aria-labelledby="html-game-tab-${units.indexOf(selectedHtmlGameUnit)}" aria-label="${escapeHtml(selectedHtmlGameUnit)}網頁遊戲">
+                <h4>${escapeHtml(selectedHtmlGameUnit)}</h4>
+                <div class="html-game-list">${selectedGames.map((game) => {
+                  let safeUrl = "";
+                  try {
+                    const parsedUrl = new URL(game.url);
+                    if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") safeUrl = parsedUrl.href;
+                  } catch {}
+                  return `<article class="html-game-card">
+                    <div><p class="html-game-name">${escapeHtml(game.title)}</p>${game.description ? `<p class="html-game-description">${escapeHtml(game.description)}</p>` : ""}${safeUrl ? `<a class="html-game-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(game.url)}</a>` : '<span class="html-game-link">網址無效，請編輯更新</span>'}</div>
+                    <div class="html-game-actions">${safeUrl ? `<a class="btn primary small" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">開啟遊戲</a>` : ""}<button type="button" class="btn small" data-action="edit-html-game" data-game-id="${escapeHtml(game.id)}">編輯</button><button type="button" class="btn danger small" data-action="delete-html-game" data-game-id="${escapeHtml(game.id)}">刪除</button></div>
+                  </article>`;
+                }).join("")}</div>
+              </section>` : '<div class="empty">尚未新增網頁遊戲，按「新增遊戲」記錄遊戲網址。</div>'}
+          </div>`;
+      }
+      function editHtmlGame(gameId = "") {
+        const existing = gameId ? data.htmlGames.find((game) => game.id === gameId) : null;
+        if (gameId && !existing) {
+          showToast("找不到這筆網頁遊戲");
+          return;
+        }
+        const body = `<div class="field-grid">
+          <div class="field full"><label for="htmlGameUnit">單元／分類</label>
+            <div class="unit-video-unit-options" aria-label="常用遊戲單元">
+              ${["單元一", "單元二", "單元三", "單元四"].map((preset) => `<button type="button" class="btn small${(existing?.unit || "") === preset ? " primary" : ""}" data-action="select-html-game-preset" data-unit="${escapeHtml(preset)}">${escapeHtml(preset)}</button>`).join("")}
+            </div>
+            <input id="htmlGameUnit" maxlength="80" value="${escapeHtml(existing?.unit || "")}" placeholder="可點選上方單元，或自訂輸入">
+          </div>
+          <div class="field"><label for="htmlGameTitle">遊戲名稱</label><input id="htmlGameTitle" maxlength="120" value="${escapeHtml(existing?.title || "")}" placeholder="例如：水循環闖關"></div>
+          <div class="field full"><label for="htmlGameUrl">HTML 遊戲網址</label><input id="htmlGameUrl" type="url" inputmode="url" maxlength="2048" value="${escapeHtml(existing?.url || "")}" placeholder="https://..." autocomplete="url"></div>
+          <div class="field full"><label for="htmlGameDescription">玩法／備註（選填）</label><textarea id="htmlGameDescription" maxlength="500" placeholder="記錄玩法、適用年級或注意事項">${escapeHtml(existing?.description || "")}</textarea></div>
+        </div>`;
+        openModal(existing ? "編輯網頁遊戲" : "新增網頁遊戲", "輸入已發布的 HTML 遊戲網址（需以 https:// 或 http:// 開頭）。", body, "儲存遊戲", () => {
+          const unit = document.getElementById("htmlGameUnit").value.trim();
+          const title = document.getElementById("htmlGameTitle").value.trim();
+          const rawUrl = document.getElementById("htmlGameUrl").value.trim();
+          let parsedUrl;
+          try {
+            parsedUrl = new URL(rawUrl);
+          } catch {
+            showToast("請輸入有效的遊戲網址");
+            return;
+          }
+          if (!unit || !title) {
+            showToast("請填寫單元／分類與遊戲名稱");
+            return;
+          }
+          if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+            showToast("遊戲網址需使用 http:// 或 https://");
+            return;
+          }
+          const game = {
+            id: existing?.id || uid(),
+            unit,
+            title,
+            url: parsedUrl.href,
+            description: document.getElementById("htmlGameDescription").value.trim()
+          };
+          if (existing) {
+            const index = data.htmlGames.findIndex((item) => item.id === existing.id);
+            if (index < 0) {
+              showToast("這筆網頁遊戲已不存在");
+              return;
+            }
+            data.htmlGames[index] = game;
+          } else {
+            data.htmlGames.push(game);
+          }
+          if (!persist()) return;
+          closeModal();
+          selectedHtmlGameUnit = game.unit;
+          renderHtmlGames();
+          showToast(existing ? "網頁遊戲已更新" : "網頁遊戲已新增");
+        });
+        document.getElementById("htmlGameUnit")?.addEventListener("input", (event) => {
+          document.querySelectorAll('[data-action="select-html-game-preset"]').forEach((button) => {
+            button.classList.toggle("primary", button.dataset.unit === event.target.value.trim());
+          });
+        });
+      }
+      function deleteHtmlGame(gameId) {
+        const game = data.htmlGames.find((item) => item.id === gameId);
+        if (!game || !confirm(`確定刪除「${game.title}」的網頁遊戲紀錄嗎？`)) return;
+        data.htmlGames = data.htmlGames.filter((item) => item.id !== gameId);
+        if (!persist()) return;
+        renderHtmlGames();
+        showToast("網頁遊戲紀錄已刪除");
       }
       function renderManage() {
         const root = document.getElementById("mainView");
@@ -2555,6 +2694,13 @@
         else if (action === "add-unit-video") editUnitVideo();
         else if (action === "edit-unit-video") editUnitVideo(button.dataset.videoId);
         else if (action === "delete-unit-video") deleteUnitVideo(button.dataset.videoId);
+        else if (action === "select-html-game-unit") {
+          selectedHtmlGameUnit = button.dataset.unit;
+          renderHtmlGames();
+        }
+        else if (action === "add-html-game") editHtmlGame();
+        else if (action === "edit-html-game") editHtmlGame(button.dataset.gameId);
+        else if (action === "delete-html-game") deleteHtmlGame(button.dataset.gameId);
         else if (action === "add-student") addStudent();
         else if (action === "edit-student") editStudent(button.dataset.student);
         else if (action === "rename-class") {
@@ -2707,6 +2853,14 @@
         if (event.target.closest('[data-action="close-modal"]')) closeModal();
         else if (event.target.closest('[data-action="calendar-toggle-holiday"]')) toggleCalendarHolidayInModal();
         else {
+          const gameUnitPreset = event.target.closest('[data-action="select-html-game-preset"]');
+          if (gameUnitPreset) {
+            const input = document.getElementById("htmlGameUnit");
+            if (input) input.value = gameUnitPreset.dataset.unit;
+            document.querySelectorAll('[data-action="select-html-game-preset"]').forEach((button) => {
+              button.classList.toggle("primary", button === gameUnitPreset);
+            });
+          }
           const preset = event.target.closest('[data-action="select-unit-video-preset"]');
           if (preset) {
             const input = document.getElementById("unitVideoUnit");
