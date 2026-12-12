@@ -879,8 +879,10 @@
           ? "雲端同步：Google Drive 已連線"
           : configured ? "雲端同步：尚未連線" : "雲端同步：尚未設定";
         const connectButton = document.getElementById("driveConnect");
+        const googleReady = googleIdentityReady && Boolean(window.google?.accounts?.oauth2);
         connectButton.hidden = !configured || Boolean(driveAccessToken);
-        connectButton.disabled = configured && !googleIdentityReady;
+        connectButton.disabled = false;
+        connectButton.textContent = googleReady ? "連結 Google Drive" : "載入 Google 登入並繼續";
         document.getElementById("driveDisconnect").hidden = !driveAccessToken;
         if (message) setSyncMessage(message, isError);
         renderJournalStatus();
@@ -1201,6 +1203,21 @@
           }
         });
         document.getElementById("driveConnect").addEventListener("click", async () => {
+          const button = document.getElementById("driveConnect");
+          if (!googleIdentityReady || !window.google?.accounts?.oauth2) {
+            button.disabled = true;
+            button.textContent = "正在載入 Google 登入…";
+            setSyncMessage("正在載入 Google 登入元件；完成後請再按一次按鈕開啟授權。");
+            try {
+              await loadGoogleIdentity();
+              setSyncMessage("Google 登入元件已準備好，請再按一次「連結 Google Drive」開啟授權。");
+            } catch (error) {
+              updateSyncPanel(error.message || "無法載入 Google 登入元件。", true);
+            } finally {
+              updateSyncPanel();
+            }
+            return;
+          }
           try {
             await connectDrive();
           } catch (error) {
@@ -1707,7 +1724,7 @@
               sessions.push({
                 period,
                 actual,
-                absentSeats: attendanceRecorded ? absentSeatNumbers(classroom.id, date, period) : null,
+                attendanceSummary: attendanceRecorded ? attendanceSlotSummary(classroom.id, date, period) : null,
                 specialSituation: data.studentNotes[studentSituationKey(classroom.id, date, period)]?.trim() || ""
               });
             }
@@ -1739,7 +1756,7 @@
                 <div class="weekly-progress-days">${days.map((day) => {
                 const specialSessions = day.sessions.filter((session) => session.specialSituation);
                 const actualSessions = day.sessions.filter((session) => session.actual.trim());
-                const attendedSessions = day.sessions.filter((session) => session.absentSeats !== null);
+                const attendedSessions = day.sessions.filter((session) => session.attendanceSummary !== null);
                 const periodLabel = day.sessions.map((session) => `第${session.period}節`).join("、");
                 return `<article class="weekly-progress-row">
                   <div class="weekly-progress-meta">
@@ -1753,7 +1770,7 @@
                     </div>
                     <div class="weekly-progress-details">
                       <div><strong>實際教到</strong>${actualSessions.length ? `<div class="weekly-progress-entry">${actualSessions.map((session) => escapeHtml(session.actual)).join("｜")}</div>` : "尚未記錄"}</div>
-                      <div><strong>請假名單</strong>${attendedSessions.length ? attendedSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${session.absentSeats.length ? `${session.absentSeats.join("、")} 號` : "無"}</div>`).join("") : "未登記"}</div>
+                      <div><strong>出缺席</strong>${attendedSessions.length ? attendedSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${escapeHtml(session.attendanceSummary)}</div>`).join("") : "未登記"}</div>
                       <div><strong>特殊狀況</strong>${specialSessions.length ? specialSessions.map((session) => `<div class="weekly-progress-entry"><span class="weekly-progress-entry-label">第 ${session.period} 節：</span>${escapeHtml(session.specialSituation)}</div>`).join("") : "無"}</div>
                     </div>
                   </div>
